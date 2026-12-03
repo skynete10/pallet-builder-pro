@@ -1,5 +1,5 @@
 import unittest
-from core.scene_controller import SceneController
+from src.controllers.scene_controller import SceneController
 
 
 class MultiSelectionTests(unittest.TestCase):

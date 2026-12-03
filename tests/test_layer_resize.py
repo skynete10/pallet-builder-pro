@@ -1,8 +1,8 @@
 import unittest
 
 from PySide6.QtCore import QCoreApplication
-from core.layers import bounds, grouped_layers
-from core.scene_controller import SceneController
+from src.core.layers import bounds, grouped_layers
+from src.controllers.scene_controller import SceneController
 
 
 class LayerResizeTests(unittest.TestCase):

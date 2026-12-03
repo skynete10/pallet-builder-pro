@@ -2,7 +2,7 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from viewer_toolbar import ViewerToolbar, ToolbarButton
+from src.ui.viewer_toolbar import ViewerToolbar, ToolbarButton
 
 
 class ViewerToolbarTests(unittest.TestCase):

@@ -1,7 +1,7 @@
 import unittest
 
-from core.pallet import Component
-from core.scene_controller import SceneController
+from src.models.pallet import Component
+from src.controllers.scene_controller import SceneController
 
 
 def part(identifier, x, y, z, length, width, layer):

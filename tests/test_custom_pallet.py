@@ -1,7 +1,7 @@
 import unittest
-from core.pallet import custom_pallet
-from core.layers import bounds, grouped_layers
-from core.planar import rotate_xz
+from src.models.pallet import custom_pallet
+from src.core.layers import bounds, grouped_layers
+from src.geometry.planar import rotate_xz
 
 
 class CustomPalletTests(unittest.TestCase):

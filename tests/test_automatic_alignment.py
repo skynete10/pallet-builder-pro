@@ -1,7 +1,7 @@
 import unittest
 
 from PySide6.QtCore import QCoreApplication
-from core.scene_controller import SceneController
+from src.controllers.scene_controller import SceneController
 
 
 class AutomaticAlignmentTests(unittest.TestCase):

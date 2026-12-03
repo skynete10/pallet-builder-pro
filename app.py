@@ -2,7 +2,7 @@
 
 import sys
 
-from main import MainWindow, main
+from src.main import MainWindow, main
 
 
 if __name__ == "__main__":

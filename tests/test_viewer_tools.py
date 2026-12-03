@@ -1,9 +1,9 @@
 """Viewport transforms must preserve undo history and attached nails."""
 import unittest
 
-from core.pallet import Component
-from core.nails import Nail
-from core.scene_controller import SceneController
+from src.models.pallet import Component
+from src.core.nails import Nail
+from src.controllers.scene_controller import SceneController
 
 
 class ViewerToolTests(unittest.TestCase):

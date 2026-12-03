@@ -2,7 +2,7 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QSignalSpy, QTest
 from PySide6.QtWidgets import QApplication, QDialog, QScrollArea
-from custom_panel_dialog import CustomPanelDialog
+from src.ui.custom_panel_dialog import CustomPanelDialog
 
 
 class CustomPanelUITests(unittest.TestCase):

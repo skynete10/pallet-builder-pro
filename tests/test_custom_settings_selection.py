@@ -10,7 +10,7 @@ class CustomSettingsSelectionTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_generation_fields_do_not_edit_or_follow_selection(self):
-        viewer = importlib.import_module('3dview').PalletViewer()
+        viewer = importlib.import_module('src.rendering.viewer_3d').PalletViewer()
         try:
             panel = viewer.custom_panel
             controller = viewer.controller

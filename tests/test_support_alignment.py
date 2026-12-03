@@ -2,9 +2,9 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from core.pallet import Component
-from core.scene_controller import SceneController
-from core.xml_pallet import load_pallet_xml, save_pallet_xml
+from src.models.pallet import Component
+from src.controllers.scene_controller import SceneController
+from src.core.xml_pallet import load_pallet_xml, save_pallet_xml
 
 
 def overlap(a, b, center, size):

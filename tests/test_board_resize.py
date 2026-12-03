@@ -1,7 +1,7 @@
 import unittest
 
-from core.planar import rotate_parts, rotate_xz
-from core.scene_controller import SceneController
+from src.geometry.planar import rotate_parts, rotate_xz
+from src.controllers.scene_controller import SceneController
 
 
 class BoardResizeTests(unittest.TestCase):

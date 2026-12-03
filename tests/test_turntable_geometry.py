@@ -3,7 +3,7 @@ import math
 import struct
 import unittest
 from PySide6.QtWidgets import QApplication
-from core.viewer_geometry import TurntableGeometry
+from src.rendering.viewer_geometry import TurntableGeometry
 
 class TurntableGeometryTests(unittest.TestCase):
     @classmethod

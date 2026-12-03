@@ -4,8 +4,8 @@ from pathlib import Path
 from PySide6.QtCore import QAbstractAnimation,QSettings,Qt
 from PySide6.QtTest import QSignalSpy,QTest
 from PySide6.QtWidgets import QApplication
-from localization import install_language
-from menu import SideMenu
+from src.config.localization import install_language
+from src.ui.menu import SideMenu
 
 
 class SidebarTests(unittest.TestCase):

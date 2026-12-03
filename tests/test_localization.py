@@ -7,8 +7,8 @@ from PySide6.QtCore import QSettings, QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QWidget
 
-from localization import CATALOG, QComboBox, install_language, tr
-from settings_dialog import SettingsDialog
+from src.config.localization import CATALOG, QComboBox, install_language, tr
+from src.ui.settings_dialog import SettingsDialog
 
 
 class LocalizationTests(unittest.TestCase):

@@ -6,10 +6,10 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication,QDialog
-from theme import PALETTE,install_theme
-from pallet_library import SaveProjectDialog,PalletLibraryDialog
-from core.xml_pallet import load_pallet_xml
-from core.scene_controller import SceneController
+from src.config.theme import PALETTE,install_theme
+from src.ui.pallet_library import SaveProjectDialog,PalletLibraryDialog
+from src.core.xml_pallet import load_pallet_xml
+from src.controllers.scene_controller import SceneController
 
 class LightThemeTests(unittest.TestCase):
     @classmethod
@@ -18,7 +18,7 @@ class LightThemeTests(unittest.TestCase):
         install_theme(cls.app)
 
     def test_qml_uses_existing_shared_tokens(self):
-        for path in (Path(__file__).resolve().parents[1]/'qml').glob('*.qml'):
+        for path in (Path(__file__).resolve().parents[1]/'ui'/'qml').rglob('*.qml'):
             keys=set(re.findall(r'uiTheme\.(\w+)',path.read_text()))
             self.assertFalse(keys-PALETTE.keys(),str(path))
 

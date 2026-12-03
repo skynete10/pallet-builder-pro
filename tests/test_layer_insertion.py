@@ -1,7 +1,7 @@
 import unittest
 
-from core.pallet import Component
-from core.scene_controller import SceneController
+from src.models.pallet import Component
+from src.controllers.scene_controller import SceneController
 
 
 def component(identifier, x, z, length, width, y=11, thickness=22, layer='target', visible=True):

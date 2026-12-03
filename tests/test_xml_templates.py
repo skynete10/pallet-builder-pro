@@ -2,27 +2,28 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from core.scene_controller import SceneController
-from core.xml_pallet import load_pallet_xml, save_pallet_xml
+from src.controllers.scene_controller import SceneController
+from src.core.xml_pallet import load_pallet_xml, save_pallet_xml
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 class XmlTemplateTests(unittest.TestCase):
     def test_default_layouts_have_correct_components_and_coordinates(self):
-        four = load_pallet_xml(ROOT / 'default' / 'four_way.xml')
-        two = load_pallet_xml(ROOT / 'default' / 'two_way.xml')
+        four = load_pallet_xml(ROOT / 'templates' / 'pallets' / 'four_way.xml')
+        two = load_pallet_xml(ROOT / 'templates' / 'pallets' / 'two_way.xml')
         self.assertEqual(len(four), 20)
-        self.assertEqual(len(two), 11)
+        self.assertEqual(len(two), 13)
         self.assertEqual(sum(p.kind == 'block' for p in four), 9)
         self.assertEqual(sum(p.kind == 'block' for p in two), 0)
         self.assertEqual(sum(p.kind == 'stringer' for p in two), 3)
-        for parts in (four, two):
+        for parts, expected_width, expected_first in ((four, 800, (0, 11, -327.5)),
+                                                       (two, 1000, (-550, 11, 0))):
             self.assertAlmostEqual(max(p.x+p.length/2 for p in parts)-min(p.x-p.length/2 for p in parts), 1200)
-            self.assertAlmostEqual(max(p.z+p.width/2 for p in parts)-min(p.z-p.width/2 for p in parts), 800)
+            self.assertAlmostEqual(max(p.z+p.width/2 for p in parts)-min(p.z-p.width/2 for p in parts), expected_width)
             self.assertAlmostEqual(max(p.y+p.thickness/2 for p in parts)-min(p.y-p.thickness/2 for p in parts), 144)
             first = next(p for p in parts if p.name == 'Bottom board 1')
-            self.assertEqual((first.x, first.y, first.z), (0, 11, -327.5))
+            self.assertEqual((first.x, first.y, first.z), expected_first)
             self.assertEqual(first.material, 'pine')
 
     def test_template_replacement_is_undoable(self):
@@ -31,7 +32,7 @@ class XmlTemplateTests(unittest.TestCase):
         c.select(before[0]['id'])
         c.load_template('two_way')
         self.assertEqual(c.template_id, 'two_way')
-        self.assertEqual(len(c.parts), 11)
+        self.assertEqual(len(c.parts), 13)
         self.assertEqual(c.selectedId, '')
         c.undo_stack.undo()
         self.assertEqual(c.parts, before)
@@ -45,7 +46,7 @@ class XmlTemplateTests(unittest.TestCase):
         before = c.parts
         c.load_template('perimeter')
         self.assertEqual(c.template_id, 'perimeter')
-        expected = load_pallet_xml(ROOT / 'default' / 'perimiter.xml')
+        expected = load_pallet_xml(ROOT / 'templates' / 'pallets' / 'perimiter.xml')
         self.assertEqual(len(c.parts), 13)
         for actual, source in zip(c.parts, expected):
             for field in ('name', 'kind', 'length', 'width', 'thickness', 'x', 'y', 'z'):
