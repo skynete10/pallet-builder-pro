@@ -5,7 +5,7 @@ Pallet Builder Pro is a desktop application for designing and inspecting wooden 
 ## Pallet design
 
 - Start from the Four-Way, Two-Way, Perimeter, or Reversible 2-Way XML template.
-- Generate a custom pallet by specifying its length, width, height, block count, and orientation.
+- Generate a custom pallet by specifying its length, width, and height.
 - Add custom layers of boards, blocks, or stringers. Configure object dimensions, count, placement, and orientation.
 - Edit a pallet's overall dimensions and edit the number of components in a current layer.
 - Clear the pallet and undo the clear operation.

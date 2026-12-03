@@ -105,11 +105,9 @@ class CustomPanelDialog(QDialog):
         self.length = self.number_field(300, 10000, ' mm')
         self.width = self.number_field(300, 10000, ' mm')
         self.height = self.number_field(80, 1000, ' mm')
-        self.orientation, self.orientation_angle, angle_row = self.orientation_controls()
         for name, glyph, field in (('Width', 'width', self.width), ('Length', 'length', self.length),
-                                   ('Height', 'height', self.height), ('Orientation', 'orientation', self.orientation)):
+                                   ('Height', 'height', self.height)):
             form.addWidget(FieldRow(name,glyph,field))
-        form.addWidget(angle_row)
         form.addStretch(1)
         self.tabs.addTab(panel_page, tr('Panel'))
         layer_page, layer_form = page()
@@ -255,8 +253,6 @@ class CustomPanelDialog(QDialog):
             for field, limits in zip((self.length, self.width, self.height), self.pallet_generation_ranges):
                 field.setRange(*limits)
         self.tabs.setTabEnabled(1, not self.editing_pallet)
-        self.orientation.setEnabled(not self.editing_pallet)
-        self.orientation_angle.setEnabled(not self.editing_pallet)
         self.reset_button.setVisible(not self.editing_pallet)
         self.cancel_button.setVisible(self.editing_pallet or not self.embedded)
         self.generate_button.setText(tr('Apply' if self.editing_pallet else 'Generate'))
@@ -438,9 +434,7 @@ class CustomPanelDialog(QDialog):
         self.length.setValue(length)
         self.width.setValue(width)
         self.height.setValue(height)
-        self.orientation.setCurrentIndex(self.orientation.findData(orientation))
         self.layer_orientation.setCurrentIndex(self.layer_orientation.findData(orientation))
-        self.orientation_angle.setValue(orientation)
         self.layer_orientation_angle.setValue(orientation)
         self.layer_placement.setCurrentIndex(0)
         self.layer_types.button(1).setChecked(True)
@@ -459,10 +453,10 @@ class CustomPanelDialog(QDialog):
         for field in (self.length, self.width, self.height):
             field.interpretText()
         count = self.layer_blocks.value() if self.tabs.currentIndex() == 1 else self.DEFAULTS[4]
-        combo, angle = ((self.layer_orientation, self.layer_orientation_angle)
-                        if self.tabs.currentIndex() == 1 else (self.orientation, self.orientation_angle))
-        orientation = combo.currentData()
-        if orientation == 'custom':
-            angle.interpretText()
-            orientation = angle.value() % 360
+        orientation = self.DEFAULTS[3]
+        if self.tabs.currentIndex() == 1:
+            orientation = self.layer_orientation.currentData()
+            if orientation == 'custom':
+                self.layer_orientation_angle.interpretText()
+                orientation = self.layer_orientation_angle.value() % 360
         return (self.length.value(), self.width.value(), self.height.value(), count, orientation)
