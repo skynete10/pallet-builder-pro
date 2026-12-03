@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40" viewBox="0 0 60 40">
+<defs><clipPath id="bounds"><rect width="60" height="40" rx="3"/></clipPath></defs>
+<g clip-path="url(#bounds)"><path fill="#002395" d="M0 0h20v40H0z"/><path fill="#fff" d="M20 0h20v40H20z"/><path fill="#ed2939" d="M40 0h20v40H40z"/></g></svg>

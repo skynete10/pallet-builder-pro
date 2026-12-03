@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pallet name="p_800x2400" version="1.0" units="mm" verticalAxis="Z" origin="bottom-left">
+  <dimensions length="2400" width="800" height="123" />
+  <layers order="bottom-to-top">
+    <layer id="top" type="top" z="0" height="123">
+      <object id="663f8b259f3b4ebba84793bfadd665a1" length="2400" width="90" height="16" rotation="0" material="pine" x="0" y="0" z="0" />
+      <object id="e4515ffb17f64a86aab0d222781401d3" length="2400" width="90" height="16" rotation="0" material="pine" x="0" y="355" z="0" />
+      <object id="db37c28e353e4b99bf7edf20a5e48022" length="2400" width="90" height="16" rotation="0" material="pine" x="0" y="710" z="0" />
+      <object id="bb9d6a4388dd42a78436421398ec3c48" length="90" width="800" height="16" rotation="0" material="pine" x="0" y="0" z="91" />
+      <object id="22cbc3df7fec4a6b9ffdf945f78ce80e" length="90" width="800" height="16" rotation="0" material="pine" x="770" y="0" z="91" />
+      <object id="f99d52d25dc84c63a8be2c23d65660f5" length="90" width="800" height="16" rotation="0" material="pine" x="1540" y="0" z="91" />
+      <object id="2bb05f77c0c54328ae494ed742613f2e" length="90" width="800" height="16" rotation="0" material="pine" x="2310" y="0" z="91" />
+      <object id="b3cc897365f546ec8b6270a354d34f72" length="2400" width="90" height="16" rotation="0" material="pine" x="0" y="0" z="107" />
+      <object id="40eada5d9c914de7b7211d165b8251a1" length="2400" width="90" height="16" rotation="0" material="pine" x="0" y="177.5" z="107" />
+      <object id="6043cc2c38a74eeabb1dfc9072ad6b04" length="2400" width="90" height="16" rotation="0" material="pine" x="0" y="355" z="107" />
+      <object id="ff1cd5458d78424bacecbf06e8dddb20" length="2400" width="90" height="16" rotation="0" material="pine" x="0" y="532.5" z="107" />
+      <object id="708619640a894dfc885b877daa2c5121" length="2400" width="90" height="16" rotation="0" material="pine" x="0" y="710" z="107" />
+    </layer>
+    <layer id="blocks" type="blocks" z="16" height="75">
+      <object id="540aa54910d5489693f0a72ece8c4a33" length="90" width="90" height="75" rotation="0" material="pine" x="0" y="0" z="16" />
+      <object id="25a8cbb3bd914caf86b827c7dc2f5729" length="90" width="90" height="75" rotation="0" material="pine" x="770" y="0" z="16" />
+      <object id="f218a6e1683341ed83544aaed6787f37" length="90" width="90" height="75" rotation="0" material="pine" x="1540" y="0" z="16" />
+      <object id="ff6d2c058b7449a1bcfc34caee0ec8d5" length="90" width="90" height="75" rotation="0" material="pine" x="2310" y="0" z="16" />
+      <object id="2cdaaef9bd4f4427a2bd803afa453247" length="90" width="90" height="75" rotation="0" material="pine" x="0" y="355" z="16" />
+      <object id="60ff391369c344e6bc9722eb70ebbf33" length="90" width="90" height="75" rotation="0" material="pine" x="770" y="355" z="16" />
+      <object id="8b120f9645dc4154b307b1cb47d35e39" length="90" width="90" height="75" rotation="0" material="pine" x="1540" y="355" z="16" />
+      <object id="19fae1d2a9c640fcbb83da02bcf5396d" length="90" width="90" height="75" rotation="0" material="pine" x="2310" y="355" z="16" />
+      <object id="3bfdd95c5612448abd19992037f5da24" length="90" width="90" height="75" rotation="0" material="pine" x="0" y="710" z="16" />
+      <object id="b6130f631ad14585a1f4699e18abce50" length="90" width="90" height="75" rotation="0" material="pine" x="770" y="710" z="16" />
+      <object id="663debe67447483aa9a2dc2d62659d1c" length="90" width="90" height="75" rotation="0" material="pine" x="1540" y="710" z="16" />
+      <object id="e49cd69e7c434a5f8bb7e81f943a0c2a" length="90" width="90" height="75" rotation="0" material="pine" x="2310" y="710" z="16" />
+    </layer>
+  </layers>
+</pallet>

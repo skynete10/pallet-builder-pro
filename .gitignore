@@ -1,0 +1,9 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+build/
+dist/
+*.log
+ai/weights/*.pt

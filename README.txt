@@ -1,0 +1,1 @@
+target.png and current.png are visual references only. wood_basecolor.png is an extracted color texture, not guaranteed seamless. Obtain matching high-quality PBR maps separately. Do not use reference images as 3D geometry.

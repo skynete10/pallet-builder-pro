@@ -1,0 +1,6 @@
+Generated using the built-in image_gen tool via the imagegen skill.
+Asset: wood_basecolor_realistic.png (1254 × 1254 pixels)
+Original wood_basecolor.png retained.
+
+Final generation prompt:
+Use case: photorealistic-natural. Asset type: seamless PBR base-color texture for wooden pallet components in a real-time CAD renderer. Generate a 2048x2048 square orthographic scan of natural planed golden pine wood, viewed perfectly straight down, covering the whole image edge to edge. Fine longitudinal grain runs horizontally left to right, gentle irregular darker growth rings, a few small authentic knots, fine fibers and natural warm honey color variations. Even neutral diffuse illumination, no baked shadows, no specular highlights, no perspective, no board boundaries, no gaps, no plank arrangement, no nails, no text. Subtle, realistic material rather than heavily weathered or varnished wood. Tileable on all four edges. One continuous surface, detailed enough for close-up rendering.
