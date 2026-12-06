@@ -24,6 +24,18 @@ Item {
         ViewerTool { objectName: "zoom-in"; extent: chrome.toolSize; iconName: "zoom-in"; tip: scene.caption("Zoom in"); onClicked: scene.distance = Math.max(100, scene.distance*.8) }
         ViewerTool { objectName: "zoom-out"; extent: chrome.toolSize; iconName: "zoom-out"; tip: scene.caption("Zoom out"); onClicked: scene.distance = Math.min(50000, scene.distance/ .8) }
         ViewerTool { objectName: "reset-rotation"; extent: chrome.toolSize; iconName: "reset"; tip: scene.caption("Reset rotation"); onClicked: scene.orient("ISO") }
+<<<<<<< HEAD
+=======
+        ViewerTool {
+            objectName: "viewer-dimensions"; extent: chrome.toolSize
+            iconSource: assetRoot + "icons/panel/length.svg"
+            active: scene.showDimensions
+            tip: scene.caption(active ? "Hide dimensions" : "Show dimensions")
+            Accessible.checkable: true
+            Accessible.checked: active
+            onClicked: scene.showDimensions = !scene.showDimensions
+        }
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     }
     Grid {
         anchors.left: parent.left
@@ -101,8 +113,13 @@ Item {
         onPaint: {
             let ctx = getContext('2d'); ctx.reset()
             let yaw = scene.yaw*Math.PI/180, pitch = scene.pitch*Math.PI/180
+<<<<<<< HEAD
             // Application Y is vertical; display conventional CAD labels Z-up.
             let vectors = [{x:1,y:0,z:0,label:'X',color:'#FF3030'}, {x:0,y:0,z:1,label:'Y',color:'#008FFF'}, {x:0,y:1,z:0,label:'Z',color:'#16E53C'}]
+=======
+            // Display the right-handed Z-up basis (world +X, -Z, +Y).
+            let vectors = [{x:1,y:0,z:0,label:'X',color:'#FF3030'}, {x:0,y:0,z:-1,label:'Y',color:'#16E53C'}, {x:0,y:1,z:0,label:'Z',color:'#008FFF'}]
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             for (let v of vectors) {
                 let x = Math.cos(yaw)*v.x-Math.sin(yaw)*v.z
                 let z = Math.sin(yaw)*v.x+Math.cos(yaw)*v.z

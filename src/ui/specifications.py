@@ -51,10 +51,20 @@ class SpecificationsCard(QFrame):
     def update_values(self):
         parts = self.controller.parts
         if parts:
+<<<<<<< HEAD
             plan = [(p, *projected_size(p['length'], p['width'], p['angle'])) for p in parts]
             length = max(p['x'] + l/2 for p, l, _ in plan) - min(p['x'] - l/2 for p, l, _ in plan)
             width = max(p['z'] + w/2 for p, _, w in plan) - min(p['z'] - w/2 for p, _, w in plan)
             height = max(p['y'] + p['thickness']/2 for p in parts) - min(p['y'] - p['thickness']/2 for p in parts)
+=======
+            bounds = []
+            for part in parts:
+                l, w = projected_size(part['length'], part['width'], part['angle'])
+                h = part['thickness']
+                local = part.get('cutBounds', ((-l/2, l/2), (-h/2, h/2), (-w/2, w/2)))
+                bounds.append([(part[key] + lo, part[key] + hi) for key, (lo, hi) in zip(('x', 'y', 'z'), local)])
+            length, height, width = (max(b[axis][1] for b in bounds) - min(b[axis][0] for b in bounds) for axis in range(3))
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             size = ' × '.join(f'{n:,.0f}' if n.is_integer() else f'{n:,.1f}' for n in (length, width, height)) + ' mm'
         else:
             size = '0 × 0 × 0 mm'
@@ -62,5 +72,9 @@ class SpecificationsCard(QFrame):
         self.values['Blocks'].setText(tr(str(sum(p['kind'] == 'block' for p in parts))))
         self.values['Top Boards'].setText(tr(str(sum(p['name'].startswith('Top board ') for p in parts))))
         self.values['Bottom Boards'].setText(tr(str(sum(p['name'].startswith('Bottom board ') for p in parts))))
+<<<<<<< HEAD
         weight = sum(p['length'] * p['width'] * p['thickness'] for p in parts) * 500 / 1_000_000_000
+=======
+        weight = sum(p.get('volume', p['length'] * p['width'] * p['thickness']) for p in parts) * 500 / 1_000_000_000
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.values['Estimated Weight'].setText(tr(f'≈ {weight:,.1f} kg'))

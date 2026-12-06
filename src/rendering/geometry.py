@@ -1,19 +1,38 @@
 """Dimensioned rounded-box geometry for the Qt Quick 3D pallet scene."""
 import math
 import struct
+<<<<<<< HEAD
+=======
+from functools import lru_cache
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
 from PySide6.QtCore import Property, Signal, QByteArray
 from PySide6.QtGui import QVector3D
 from PySide6.QtQuick3D import QQuick3DGeometry
 
+<<<<<<< HEAD
 
 class BeveledBoard(QQuick3DGeometry):
     dimensionsChanged = Signal()
+=======
+from src.rendering.nail_geometry import NailGeometry
+
+
+class BeveledBoard(QQuick3DGeometry):
+    dimensionsChanged = Signal()
+    cutDataChanged = Signal()
+    meshDataChanged = Signal()
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._length, self._width, self._thickness = 100.0, 100.0, 100.0
         self._bevel = 2.0
+<<<<<<< HEAD
+=======
+        self._cut_data = ''
+        self._mesh_data = []
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self._build()
 
     def _property(name, signal):
@@ -32,7 +51,39 @@ class BeveledBoard(QQuick3DGeometry):
     thickness = _property('thickness', dimensionsChanged)
     bevel = _property('bevel', dimensionsChanged)
 
+<<<<<<< HEAD
     def _build(self):
+=======
+    @Property(str, notify=cutDataChanged)
+    def cutData(self):
+        return self._cut_data
+
+    @cutData.setter
+    def cutData(self, value):
+        if value != self._cut_data:
+            self._cut_data = value
+            self._build()
+            self.cutDataChanged.emit()
+
+    @Property('QVariantList', notify=meshDataChanged)
+    def meshData(self):
+        return self._mesh_data
+
+    @meshData.setter
+    def meshData(self, value):
+        if value != self._mesh_data:
+            self._mesh_data = value
+            self._build()
+            self.meshDataChanged.emit()
+
+    def _build(self):
+        if self._cut_data or self._mesh_data:
+            from src.geometry.cutting import cut_mesh
+
+            points = self._mesh_data or cut_mesh(self._cut_data, (self._length, self._thickness, self._width))
+            self._build_cut_mesh(points)
+            return
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         half = (self._length / 2, self._thickness / 2, self._width / 2)
         radius = min(self._bevel, min(half) * 0.49)
         inner = tuple(h - radius for h in half)
@@ -67,6 +118,32 @@ class BeveledBoard(QQuick3DGeometry):
                         # Axis permutation determines the outward winding.
                         flip = (axis == 1) != (sign < 0)
                         indices.extend((p, r, q, p, t, r) if flip else (p, q, r, p, r, t))
+<<<<<<< HEAD
+=======
+        self._publish(vertices, indices, tuple(-v for v in half), half)
+
+    def _build_cut_mesh(self, points):
+        vertices = []
+        for i in range(0, len(points), 3):
+            a, b, c = (QVector3D(*point) for point in points[i:i + 3])
+            normal = QVector3D.crossProduct(b - a, c - a).normalized()
+            if normal.lengthSquared() == 0:
+                continue
+            for x, y, z in points[i:i + 3]:
+                along, across = (x, z) if self._length >= self._width else (z, x)
+                u = along / 1200 + .5
+                v = (across if abs(normal.y()) > .5 else y) / 800 + .5
+                vertices.append((x, y, z, normal.x(), normal.y(), normal.z(), u, v))
+        if not vertices:
+            self.clear()
+            self.update()
+            return
+        lower = tuple(min(vertex[axis] for vertex in vertices) for axis in range(3))
+        upper = tuple(max(vertex[axis] for vertex in vertices) for axis in range(3))
+        self._publish(vertices, range(len(vertices)), lower, upper)
+
+    def _publish(self, vertices, indices, lower, upper):
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.clear()
         self.setStride(32)
         self.setVertexData(QByteArray(b''.join(struct.pack('<8f', *v) for v in vertices)))
@@ -77,6 +154,7 @@ class BeveledBoard(QQuick3DGeometry):
         self.addAttribute(attr.Semantic.TexCoordSemantic, 24, attr.ComponentType.F32Type)
         self.addAttribute(attr.Semantic.IndexSemantic, 0, attr.ComponentType.U32Type)
         self.setPrimitiveType(QQuick3DGeometry.PrimitiveType.Triangles)
+<<<<<<< HEAD
         self.setBounds(QVector3D(*(-v for v in half)), QVector3D(*half))
         self.update()
 
@@ -172,3 +250,14 @@ class NailGeometry(QQuick3DGeometry):
         self.setBounds(QVector3D(-radius, -self._length+offset, -radius),
                        QVector3D(radius, offset, radius))
         self.update()
+=======
+        self.setBounds(QVector3D(*lower), QVector3D(*upper))
+        self.update()
+
+
+@lru_cache(maxsize=1)
+def register_board_qml_type():
+    from PySide6.QtQml import qmlRegisterType
+
+    qmlRegisterType(BeveledBoard, 'PalletGeometry', 1, 0, 'BeveledBoard')
+>>>>>>> 033156a (Update nail placement settings and improve UI design)

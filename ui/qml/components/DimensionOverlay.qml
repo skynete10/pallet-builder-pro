@@ -55,6 +55,7 @@ Canvas {
         let parts=controller.parts.filter(p => p.visible)
         let selected=parts.find(p => p.id === controller.selectedId)
         if (!selected || !parts.length) return
+<<<<<<< HEAD
         let offset=scene.mode === 'Exploded' ? selected.y * 0.8 : 0
         let minY=selected.y-selected.thickness/2+offset
         const angle = selected.angle * Math.PI / 180
@@ -63,12 +64,34 @@ Canvas {
         const corner = z => point(selected.x + c * length - s * z, minY,
                                   selected.z + s * length + c * z)
         dimension(ctx,corner(-width),corner(width),mm(selected.width),-35,22)
+=======
+        if (scene.existingMoveActive && scene.smartPlacement.objects && scene.smartPlacement.objects[selected.id])
+            selected = scene.smartPlacement.objects[selected.id]
+        let offset=scene.mode === 'Exploded' && !scene.placementPreviewActive ? selected.y * 0.8 : 0
+        const bounds = selected.cutLocalBounds || [[-selected.length/2, selected.length/2],
+                                                   [-selected.thickness/2, selected.thickness/2],
+                                                   [-selected.width/2, selected.width/2]]
+        let minY=selected.y+bounds[1][0]+offset
+        const angle = selected.angle * Math.PI / 180
+        const c = Math.cos(angle), s = Math.sin(angle)
+        const corner = (x,z) => point(selected.x + c * x - s * z, minY, selected.z + s * x + c * z)
+        if (scene.showDimensions) {
+            const [left, right] = bounds[0], [front, back] = bounds[2]
+            dimension(ctx,corner(left,front),corner(left,back),mm(selected.width),-35,22)
+            dimension(ctx,corner(left,back),corner(right,back),mm(selected.length),22,32)
+        }
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         ctx.font='bold 13px sans-serif'; ctx.fillStyle=uiTheme.text; ctx.textAlign='left'; ctx.textBaseline='top'
         let layer = selected.name.startsWith('Top board ') ? 'Top deck' :
                     selected.name.startsWith('Bottom board ') ? 'Bottom deck' :
                     selected.kind === 'crossboard' ? 'Crossboards' :
                     selected.kind === 'block' ? 'Support blocks' : 'Component layer'
+<<<<<<< HEAD
         ctx.fillText('Layer: ' + layer + '  ·  ' + selected.name,86,scene.width < 780 ? 124 : 80)
+=======
+        ctx.fillText('Layer: ' + layer + '  ·  ' + selected.name + '  ·  ' + Number(selected.angle).toFixed(1) + '°',
+                     86,scene.width < 780 ? 124 : 80)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     }
     Connections {
         target: controller
@@ -84,6 +107,12 @@ Canvas {
         function onPanYChanged() { overlay.requestPaint() }
         function onPanZChanged() { overlay.requestPaint() }
         function onModeChanged() { overlay.requestPaint() }
+<<<<<<< HEAD
+=======
+        function onShowDimensionsChanged() { overlay.requestPaint() }
+        function onSmartPlacementChanged() { overlay.requestPaint() }
+        function onExistingMoveActiveChanged() { overlay.requestPaint() }
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     }
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()

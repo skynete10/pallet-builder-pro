@@ -1,17 +1,31 @@
 """Stable layer membership, bounding boxes and vertical stacking in millimetres."""
 
+<<<<<<< HEAD
+=======
+from src.geometry.cutting import vertical_bounds
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
 def grouped_layers(parts):
     groups = {}
     for part in parts:
         groups.setdefault(part.layer, []).append(part)
     # Order is derived before a resize so changing thickness cannot reorder layers.
+<<<<<<< HEAD
     return sorted(groups.values(), key=lambda group: min(p.y - p.thickness / 2 for p in group))
 
 
 def bounds(layer):
     return (min(p.y - p.thickness / 2 for p in layer),
             max(p.y + p.thickness / 2 for p in layer))
+=======
+    return sorted(groups.values(), key=lambda group: min(vertical_bounds(p)[0] for p in group))
+
+
+def bounds(layer):
+    heights = [vertical_bounds(p) for p in layer]
+    return min(lo for lo, _ in heights), max(hi for _, hi in heights)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
 
 def stack_layers(layers, anchor=0, anchor_bottom=None):

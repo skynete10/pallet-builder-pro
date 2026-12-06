@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pallet name="2 way 1070" version="1.0" units="mm" verticalAxis="Z" origin="bottom-left" sceneMinX="-535" sceneMinY="-535" sceneMinZ="-90">
+  <dimensions length="1070" width="1070" height="107" />
+  <layers order="bottom-to-top">
+    <layer id="custom-0f7ffeee7e284f708efb6d00e29ba56e" type="top" z="0" height="90">
+      <object id="98886e54135d4ac2ba6d58304ba0f9bf" length="1070" width="38" height="90" rotation="90" material="pine" kind="board" x="20" y="0" z="0" />
+      <object id="976b0267542b412eb70b4cf9cd0706d1" length="1070" width="38" height="90" rotation="90" material="pine" kind="board" x="350.666666666667" y="0" z="0" />
+      <object id="2b46550d7fde488cb54d06f4f38472d2" length="1070" width="38" height="90" rotation="90" material="pine" kind="board" x="681.333333333333" y="0" z="0" />
+      <object id="7443e48ebf844c2683117c81a8ed4b6b" length="1070" width="38" height="90" rotation="90" material="pine" kind="board" x="1012" y="0" z="0" />
+    </layer>
+    <layer id="custom-ed66f95cf3ae423db22e7ae30db3608f" type="top" z="90" height="17">
+      <object id="7dd7aa4bb2eb4cc38d075433e50c3b60" length="1070" width="70" height="17" rotation="0" material="pine" kind="board" x="0" y="0" z="90" />
+      <object id="09e5ff92e18749ea9ce94ca7111a9180" length="1070" width="70" height="17" rotation="0" material="pine" kind="board" x="0" y="125" z="90" />
+      <object id="52aec447862b4bd6a1fc7d56e5b4442e" length="1070" width="70" height="17" rotation="0" material="pine" kind="board" x="0" y="250" z="90" />
+      <object id="96b0100816524d38886ee8e6412d70be" length="1070" width="70" height="17" rotation="0" material="pine" kind="board" x="0" y="375" z="90" />
+      <object id="d3795079f9324ca490e311840abbade3" length="1070" width="70" height="17" rotation="0" material="pine" kind="board" x="0" y="500" z="90" />
+      <object id="e0826d29184640d880ad2017b39a363f" length="1070" width="70" height="17" rotation="0" material="pine" kind="board" x="0" y="625" z="90" />
+      <object id="37ba3ad4aedb4cc3802e388522b84dd3" length="1070" width="70" height="17" rotation="0" material="pine" kind="board" x="0" y="750" z="90" />
+      <object id="616f68bb11524b1186754840cc927160" length="1070" width="70" height="17" rotation="0" material="pine" kind="board" x="0" y="875" z="90" />
+      <object id="9637f4b648014c638911edd1a2187ae8" length="1070" width="70" height="17" rotation="0" material="pine" kind="board" x="0" y="1000" z="90" />
+    </layer>
+  </layers>
+</pallet>

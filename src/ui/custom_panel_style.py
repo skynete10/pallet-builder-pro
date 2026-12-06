@@ -12,6 +12,10 @@ from src.config.localization import QComboBox, tr
 from src.ui.viewer_toolbar import HoverAnimation, outline, tint, button_surface
 
 ICONS = ASSETS_DIR/'icons'/'panel'
+<<<<<<< HEAD
+=======
+ORIENTATION_OPTIONS = (('Horizontal (0°)', 0), ('Vertical (90°)', 90), ('Custom', 'custom'))
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
 
 def blend(first,second,amount):
@@ -132,10 +136,21 @@ class PanelTabs(QTabBar):
     def changed(self,index):
         self.previous=self.last_index;self.last_index=index
         self.animation.stop();self.animation.start()
+<<<<<<< HEAD
     def tabSizeHint(self,index):return QSize(max(100,self.width()//max(1,self.count())),44)
     def paintEvent(self,event):
         painter=QPainter(self);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         for index in range(self.count()):
+=======
+    def tabSizeHint(self,index):
+        visible_tabs = sum(self.isTabVisible(i) for i in range(self.count()))
+        return QSize(max(100, self.width() // max(1, visible_tabs)), 44)
+    def paintEvent(self,event):
+        painter=QPainter(self);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        for index in range(self.count()):
+            if not self.isTabVisible(index):
+                continue
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             rect=QRectF(self.tabRect(index)).adjusted(3,4,-3,-4)
             active=self.progress if index==self.currentIndex() else 1-self.progress if index==self.previous else 0
             raised_surface(painter,rect,radius=11,active=active)

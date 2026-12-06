@@ -18,7 +18,11 @@ class SideMenu(QWidget):
     ITEMS = (('Home','home'),('Pallet Builder','builder'),('Pallet Library','library'),
              ('Layouts','layouts'),('Production','production'),('OPC UA','opc'))
 
+<<<<<<< HEAD
     def __init__(self,parent=None):
+=======
+    def __init__(self, parent=None):
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         super().__init__(parent)
         self.setObjectName('sideMenu')
         self.setFixedWidth(236)
@@ -53,6 +57,12 @@ class SideMenu(QWidget):
             self.buttons.addButton(button,index)
             self.page_buttons[label]=button
             navigation.addWidget(button)
+<<<<<<< HEAD
+=======
+            if label == 'Pallet Builder':
+                self.nail_button = NavigationButton('Add Nails', '../toolbar/nail')
+                navigation.addWidget(self.nail_button)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             if label=='OPC UA':
                 self.status_indicator=ConnectionIndicator(button)
                 button.status_indicator=self.status_indicator

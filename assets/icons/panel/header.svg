@@ -1,1 +1,5 @@
+<<<<<<< HEAD
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m2 8 10-6 10 6-10 6z M2 12l10 6 10-6 M2 16l10 6 10-6" fill="none" stroke="#00C8FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+=======
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m2 8 10-6 10 6-10 6z M2 12l10 6 10-6 M2 16l10 6 10-6" fill="none" stroke="#00C8FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+>>>>>>> 033156a (Update nail placement settings and improve UI design)

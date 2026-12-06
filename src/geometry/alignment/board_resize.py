@@ -52,15 +52,23 @@ def resize_board(parts, selected, updates, selected_ids=None, updates_by_id=None
         for before, after in zip(old, new):
             groups.setdefault(round(getattr(before, axis), 6), []).append(after)
         groups = [groups[k] for k in sorted(groups)]
+<<<<<<< HEAD
         if len(groups) > 1 and left_aligned and right_aligned:
             widths = [max(getattr(p, size) for p in group) for group in groups]
             gap = (ref_high - ref_low - sum(widths)) / (len(groups) - 1)
             if gap < -_EPS:
                 raise ValueError('The boards cannot fit between the supporting layer borders without overlapping.')
+=======
+        widths = [max(getattr(p, size) for p in group) for group in groups]
+        fits_between_edges = sum(widths) <= ref_high - ref_low + _EPS
+        if len(groups) > 1 and left_aligned and right_aligned and fits_between_edges:
+            gap = max(0, ref_high - ref_low - sum(widths)) / (len(groups) - 1)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             cursor = ref_low
             for group, width in zip(groups, widths):
                 for p in group:
                     setattr(p, axis, cursor + width / 2)
+<<<<<<< HEAD
                 cursor += width + max(0, gap)
         else:
             # Retain the edge the selected board occupied before the edit.
@@ -74,6 +82,26 @@ def resize_board(parts, selected, updates, selected_ids=None, updates_by_id=None
         if reference:
             if any(low(p) < ref_low - _EPS or high(p) > ref_high + _EPS for p in new):
                 raise ValueError('The resized board would overhang the supporting layer.')
+=======
+                cursor += width + gap
+        else:
+            # Let edge boards grow outward when the row exceeds its old span.
+            for previous, current in zip(old, new):
+                if previous.id not in selected_ids:
+                    continue
+                half = getattr(current, size) / 2
+                growing = getattr(current, size) > getattr(previous, size) + _EPS
+                if growing and not fits_between_edges and len(groups) > 1:
+                    if left_aligned and abs(low(previous) - ref_low) < _EPS:
+                        setattr(current, axis, high(previous) - half)
+                    elif right_aligned and abs(high(previous) - ref_high) < _EPS:
+                        setattr(current, axis, low(previous) + half)
+                    continue
+                if left_aligned and abs(low(previous) - ref_low) < _EPS:
+                    setattr(current, axis, ref_low + half)
+                elif right_aligned and abs(high(previous) - ref_high) < _EPS:
+                    setattr(current, axis, ref_high - half)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
     for p, local in zip(changed, new):
         p.x, p.z = rotate_xz(local.x, local.z, angle)

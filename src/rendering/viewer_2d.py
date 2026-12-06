@@ -2,7 +2,11 @@
 
 from src.config.paths import ASSETS_DIR
 
+<<<<<<< HEAD
 from math import ceil
+=======
+from math import ceil, floor, log10
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 from pathlib import Path
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
@@ -13,6 +17,10 @@ from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QLabel, QSizePolicy, QT
 from src.config.localization import tr
 from src.geometry.planar import projected_size
 from src.config.theme import theme_color, theme_css
+<<<<<<< HEAD
+=======
+from src.rendering.cut_drawing import cut_paths
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
 
 ASSETS = ASSETS_DIR
@@ -48,6 +56,14 @@ class PalletTopView(QWidget):
         self.press_position = None
         self.dragged = False
         self.hit_paths = []
+<<<<<<< HEAD
+=======
+        self.layer_preview = []
+        self.nails_visible = True
+        self.nail_zone_areas = []
+        self.nail_zone_nails = []
+        self.transform_preview = {}
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setMinimumSize(248, 190)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -77,7 +93,11 @@ class PalletTopView(QWidget):
         modes = QHBoxLayout(self.mode_bar)
         modes.setContentsMargins(5, 4, 5, 4)
         modes.setSpacing(4)
+<<<<<<< HEAD
         axes = QLabel('X ↔ Z ↓')
+=======
+        axes = QLabel('X → Y ↑')
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         axes.setObjectName('planAxisHint')
         modes.addWidget(axes)
         self.mode_group = QButtonGroup(self)
@@ -144,6 +164,21 @@ class PalletTopView(QWidget):
         self.editing_member_ids = set(member_ids)
         self.update()
 
+<<<<<<< HEAD
+=======
+    def set_layer_preview(self, parts):
+        self.layer_preview = parts
+        self.update()
+
+    def set_nails_visible(self, visible):
+        self.nails_visible = visible
+        self.update()
+
+    def set_transform_preview(self, parts):
+        self.transform_preview = parts
+        self.update()
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     def change_zoom(self, factor):
         self.zoom = min(8.0, max(.25, self.zoom * factor))
         self.update()
@@ -200,24 +235,43 @@ class PalletTopView(QWidget):
     def footer_inset(self):
         return 45 if self.height() < 300 else 56
 
+<<<<<<< HEAD
+=======
+    def set_nail_batch_preview(self, areas, nails):
+        self.nail_zone_areas = areas
+        self.nail_zone_nails = nails
+        self.update()
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     def paintEvent(self, event):
         self.hit_paths = []
         painter = QPainter(self)
         painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
         area = self.plan_area()
         self.paint_shell(painter, area)
+<<<<<<< HEAD
         parts = [part for part in self.controller.parts if part['visible']]
         scene = area.adjusted(10, 4, -10, -self.mode_bar.height() - 6)
         painter.save()
         painter.setClipRect(scene)
         if not parts:
+=======
+        parts = [self.transform_preview.get(part['id'], part) for part in self.controller.parts if part['visible']]
+        scene = area.adjusted(10, 4, -10, -self.mode_bar.height() - 6)
+        painter.save()
+        painter.setClipRect(scene)
+        if not parts and not self.layer_preview:
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             painter.setPen(QColor(theme_color('muted')))
             painter.drawText(scene, Qt.AlignmentFlag.AlignCenter, tr('No components'))
         elif scene.height() > 20:
             self.paint_plan(painter, scene, parts)
         painter.restore()
+<<<<<<< HEAD
         if scene.height() > 65:
             self.paint_axes(painter, QPointF(scene.left() + 16, scene.bottom() - 8))
+=======
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.paint_footer(painter, parts)
 
     def paint_shell(self, painter, area):
@@ -280,16 +334,29 @@ class PalletTopView(QWidget):
         painter.strokePath(surface, QPen(QColor('#146487'), 1))
 
     def paint_plan(self, painter, scene, parts):
+<<<<<<< HEAD
         extents = [(p, *projected_size(p['length'], p['width'], p.get('angle', 0))) for p in parts]
         xmin = min(p['x'] - length / 2 for p, length, _ in extents)
         xmax = max(p['x'] + length / 2 for p, length, _ in extents)
         zmin = min(p['z'] - width / 2 for p, _, width in extents)
         zmax = max(p['z'] + width / 2 for p, _, width in extents)
+=======
+        extents = []
+        for p in parts + self.layer_preview:
+            l, w = projected_size(p['length'], p['width'], p.get('angle', 0))
+            bounds = p.get('cutBounds', ((-l/2, l/2), (), (-w/2, w/2)))
+            extents.append((p['x'] + bounds[0][0], p['x'] + bounds[0][1], p['z'] + bounds[2][0], p['z'] + bounds[2][1]))
+        xmin = min(box[0] for box in extents)
+        xmax = max(box[1] for box in extents)
+        zmin = min(box[2] for box in extents)
+        zmax = max(box[3] for box in extents)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         length, width = xmax - xmin, zmax - zmin
         compact = scene.height() < 125
         scale = min(max(1, scene.width() * .79 - 14) / max(length, 1),
                     max(1, scene.height() - (24 if compact else 48)) / max(width, 1)) * self.zoom
         size_x, size_z = length * scale, width * scale
+<<<<<<< HEAD
         center = scene.center() + self.pan - QPointF(13, 7 if compact else 13)
         footprint = QRectF(center.x() - size_x / 2, center.y() - size_z / 2, size_x, size_z)
 
@@ -297,19 +364,48 @@ class PalletTopView(QWidget):
             painter.save()
             painter.translate(footprint.left() + (part['x'] - xmin) * scale,
                               footprint.top() + (part['z'] - zmin) * scale)
+=======
+        center = scene.center() + self.pan + QPointF(13, -7 if compact else -13)
+        footprint = QRectF(center.x() - size_x / 2, center.y() - size_z / 2, size_x, size_z)
+
+        def project(x, z):
+            return QPointF(footprint.left() + (x - xmin) * scale, footprint.top() + (z - zmin) * scale)
+
+        def part_rect(part):
+            painter.save()
+            painter.translate(project(part['x'], part['z']))
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             painter.rotate(part.get('angle', 0))
             return QRectF(-part['length'] * scale / 2, -part['width'] * scale / 2,
                           part['length'] * scale, part['width'] * scale)
 
         for index, part in enumerate(sorted(parts, key=lambda part: part['y'] + part['thickness'] / 2)):
             rect = part_rect(part)
+<<<<<<< HEAD
             path = QPainterPath()
             path.addRect(rect)
+=======
+            cut = part.get('cut_data')
+            if cut:
+                silhouette, recess = cut_paths(cut, (part['length'], part['thickness'], part['width']), 'Top')
+                transform = QTransform.fromScale(scale, scale)
+                path, recess = transform.map(silhouette), transform.map(recess)
+                rect = path.boundingRect()
+            else:
+                path = QPainterPath()
+                path.addRect(rect)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             self.hit_paths.append((part['id'], painter.transform().map(path)))
             selected = (part['id'] in self.editing_member_ids if self.editing_layer
                         else part['id'] in self.controller.selectedIds)
             painter.setBrush(Qt.BrushStyle.NoBrush)
             if self.solid.isChecked():
+<<<<<<< HEAD
+=======
+                painter.save()
+                if cut:
+                    painter.setClipPath(path, Qt.ClipOperation.IntersectClip)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
                 wood = self.wood if rect.width() >= rect.height() else self.vertical_wood
                 if part.get('material') == 'solid':
                     painter.fillRect(rect, QColor(part.get('color') or '#dfbd8d'))
@@ -325,16 +421,30 @@ class PalletTopView(QWidget):
                     painter.drawPixmap(rect, wood, sample)
                 if part['kind'] == 'block':
                     painter.fillRect(rect, QColor(64, 30, 0, 35))
+<<<<<<< HEAD
+=======
+                if cut:
+                    painter.fillPath(recess, QColor(40, 20, 8, 95))
+                painter.restore()
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
                 edge = QColor('#f7cf8e')
             else:
                 edge = QColor(theme_color('bevel'))
             painter.setPen(QPen(QColor(theme_color('cyan')) if selected else edge, 1.7 if selected else .7))
+<<<<<<< HEAD
             painter.drawRoundedRect(rect, 1.5, 1.5)
+=======
+            if cut:
+                painter.drawPath(path)
+            else:
+                painter.drawRoundedRect(rect, 1.5, 1.5)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             painter.restore()
         if self.blocks.isChecked():
             painter.setPen(QPen(QColor(theme_color('cyan')), 1.5, Qt.PenStyle.DashLine))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             for part in parts:
+<<<<<<< HEAD
                 if part['kind'] == 'block':
                     painter.drawRoundedRect(part_rect(part), 2, 2)
                     painter.restore()
@@ -345,6 +455,58 @@ class PalletTopView(QWidget):
         painter.setPen(QPen(QColor(theme_color('text')), 1.2))
         y = bottom + (6 if compact else 12)
         x = right + 12
+=======
+                if part['kind'] == 'block' and not part.get('cut_data'):
+                    painter.drawRoundedRect(part_rect(part), 2, 2)
+                    painter.restore()
+        if self.layer_preview:
+            painter.setPen(QPen(QColor('#83ecf1'), 1.5, Qt.PenStyle.DashLine))
+            painter.setBrush(QColor(131, 236, 241, 80))
+            for part in self.layer_preview:
+                painter.drawRoundedRect(part_rect(part), 1.5, 1.5)
+                painter.restore()
+        if self.nails_visible:
+            for nail in self.controller.nails:
+                if nail['visible']:
+                    point = project(nail['x'], nail['z'])
+                    painter.setPen(QPen(QColor('#102439'), 1))
+                    painter.setBrush(QColor('#79d9f4' if nail['ny'] < -.9 else '#edf4fa'))
+                    radius = max(2.2, min(5, nail['head_diameter'] * scale / 2))
+                    painter.drawEllipse(point, radius, radius)
+        for area in self.nail_zone_areas:
+            path = QPainterPath()
+            for outline in area['outlines']:
+                if not outline:
+                    continue
+                path.moveTo(project(*outline[0]))
+                for point in outline[1:]:
+                    path.lineTo(project(*point))
+                path.closeSubpath()
+            color = QColor(area['color'])
+            color.setAlpha(60 if area['enabled'] else 26)
+            painter.setBrush(color)
+            pen = QPen(QColor(area['color']), 1.4)
+            if not area['valid'] or not area['enabled']:
+                pen.setStyle(Qt.PenStyle.DashLine)
+            painter.setPen(pen)
+            painter.drawPath(path)
+        for nail in self.nail_zone_nails:
+            painter.setPen(QPen(QColor('#102439'), 1))
+            painter.setBrush(QColor('#76f4ab'))
+            painter.drawEllipse(project(nail['x'], nail['z']), 2.7, 2.7)
+        origin_x, origin_z = self.controller.plan_origin() if parts or self.controller.parts else (xmin, zmax)
+        self.paint_dimensions(painter, scene, footprint, xmin - origin_x, zmin - origin_z, scale, compact)
+        origin = project(origin_x, origin_z)
+        if scene.contains(origin):
+            self.paint_axes(painter, origin)
+
+    def paint_dimensions(self, painter, scene, box, xmin, zmin, scale, compact):
+        left, right, top, bottom = box.left(), box.right(), box.top(), box.bottom()
+        length, width = box.width() / scale, box.height() / scale
+        painter.setPen(QPen(QColor(theme_color('text')), 1.2))
+        y = bottom + (6 if compact else 12)
+        x = left - 12
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         painter.drawLine(QPointF(left, y), QPointF(right, y))
         painter.drawLine(QPointF(x, top), QPointF(x, bottom))
         for end, direction in ((left, 1), (right, -1)):
@@ -357,16 +519,58 @@ class PalletTopView(QWidget):
                 painter.drawLine(QPointF(x, end), QPointF(x + offset, end + direction * 5))
 
         font = QFont(self.font())
+<<<<<<< HEAD
+=======
+        font.setPixelSize(10)
+        painter.setFont(font)
+        self.paint_coordinate_ticks(painter, scene, left, y, xmin, length, scale, horizontal=True)
+        self.paint_coordinate_ticks(painter, scene, top, x, zmin, width, scale, horizontal=False)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         font.setPixelSize(10 if compact else 12)
         painter.setFont(font)
         self.dimension_badge(painter, QPointF(box.center().x(), y + (10 if compact else 13)), f'{length:g} mm')
         painter.save()
+<<<<<<< HEAD
         painter.translate(x + 13, box.center().y())
+=======
+        painter.translate(x - 13, box.center().y())
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         painter.rotate(-90)
         self.dimension_badge(painter, QPointF(), f'{width:g} mm')
         painter.restore()
 
     @staticmethod
+<<<<<<< HEAD
+=======
+    def paint_coordinate_ticks(painter, scene, start, fixed, minimum, span, scale, *, horizontal):
+        target_step = (55 if horizontal else 28) / scale
+        magnitude = 10 ** floor(log10(target_step))
+        step = next(multiplier * magnitude for multiplier in (1, 2, 5, 10)
+                    if multiplier * magnitude >= target_step)
+        edge_start, edge_end = ((scene.left(), scene.right()) if horizontal else
+                                (scene.top(), scene.bottom()))
+        low = max(minimum, minimum + (edge_start - start) / scale)
+        high = min(minimum + span, minimum + (edge_end - start) / scale)
+        for index in range(ceil(low / step), floor(high / step) + 1):
+            value = index * step
+            pixel = start + (value - minimum) * scale
+            # Model +Z points down the screen, while CAD +Y points up.
+            coordinate = value if horizontal else -value + 0.0
+            label = f'{coordinate:g}'
+            label_width = painter.fontMetrics().horizontalAdvance(label)
+            if horizontal:
+                origin, tip = QPointF(pixel, fixed), QPointF(pixel, fixed - 4)
+                text = QRectF(pixel - label_width / 2 - 1, fixed - 17, label_width + 2, 12)
+            else:
+                origin, tip = QPointF(fixed, pixel), QPointF(fixed + 4, pixel)
+                text = QRectF(fixed + 4, pixel - 6, label_width + 2, 12)
+            painter.drawLine(origin, tip)
+            if scene.contains(text):
+                painter.fillRect(text, QColor('#05243a'))
+                painter.drawText(text, Qt.AlignmentFlag.AlignCenter, label)
+
+    @staticmethod
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     def dimension_badge(painter, center, text):
         width = painter.fontMetrics().horizontalAdvance(text) + 14
         rect = QRectF(center.x() - width / 2, center.y() - 9, width, 18)
@@ -385,7 +589,11 @@ class PalletTopView(QWidget):
         painter.drawLine(origin, origin + QPointF(0, -24))
         painter.drawLine(origin + QPointF(0, -24), origin + QPointF(-3, -19))
         painter.drawLine(origin + QPointF(0, -24), origin + QPointF(3, -19))
+<<<<<<< HEAD
         painter.drawText(origin + QPointF(6, -20), 'Z')
+=======
+        painter.drawText(origin + QPointF(6, -20), 'Y')
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         painter.setPen(QPen(QColor('#ff5151'), 2))
         painter.drawLine(origin, origin + QPointF(24, 0))
         painter.drawLine(origin + QPointF(24, 0), origin + QPointF(19, -3))
@@ -394,6 +602,15 @@ class PalletTopView(QWidget):
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(theme_color('text')))
         painter.drawEllipse(origin, 2.5, 2.5)
+<<<<<<< HEAD
+=======
+        label = '(0,0)'
+        label_box = QRectF(origin.x() + 5, origin.y() - 17,
+                           painter.fontMetrics().horizontalAdvance(label) + 6, 14)
+        painter.fillRect(label_box, QColor('#05243a'))
+        painter.setPen(QColor(theme_color('text')))
+        painter.drawText(label_box, Qt.AlignmentFlag.AlignCenter, label)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
     def paint_footer(self, painter, parts):
         def format_gaps(axis, size):

@@ -24,7 +24,11 @@ class CustomPanelUITests(unittest.TestCase):
         p=self.panel
         self.assertEqual(p.configuration(),(1200,800,144,9,0))
         self.assertEqual((p.length.minimum(),p.length.maximum()),(300,10000))
+<<<<<<< HEAD
         self.assertEqual((p.height.minimum(),p.height.maximum()),(80,1000))
+=======
+        self.assertEqual((p.height.minimum(),p.height.maximum()),(1,1000))
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         p.length.setFocus();p.length.selectAll();QTest.keyClicks(p.length,'1500');QTest.keyClick(p.length,Qt.Key.Key_Tab)
         self.assertEqual(p.configuration(),(1500,800,144,9,0))
         p.layer_orientation.setCurrentIndex(p.layer_orientation.findData(90))

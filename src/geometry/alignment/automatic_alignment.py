@@ -44,6 +44,14 @@ def _spread(layer, axis, size, low, high):
 
 
 def layer_footprint(layer):
+<<<<<<< HEAD
+=======
+    if any(p.cut_data for p in layer):
+        from src.geometry.cutting import world_bounds
+
+        boxes = [world_bounds(part) for part in layer]
+        return tuple((min(box[axis][0] for box in boxes), max(box[axis][1] for box in boxes)) for axis in (0, 2))
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     extents = [(p, *projected_size(p.length, p.width, p.angle)) for p in layer]
     return ((min(p.x - length / 2 for p, length, _ in extents),
              max(p.x + length / 2 for p, length, _ in extents)),

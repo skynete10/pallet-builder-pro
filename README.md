@@ -60,3 +60,13 @@ python -c "import unittest; from PySide6.QtWidgets import QApplication; app = QA
 ```
 
 For a headless Linux environment, prefix the command with `QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software`. This exercises model and widget tests but does not validate actual Qt Quick 3D rendering. A graphics-backed desktop is needed to inspect the 3D scene visually.
+<<<<<<< HEAD
+=======
+## ABB Robotics Simulation
+
+Open **Simulation** in the main navigation to plan and play back the open pallet project. **Configure Cell** sets station positions and rotations, joint limits, home angles and both tool center points. The default cell uses a generic six-axis model. The motion planner samples joint and Cartesian paths, checks geometry and stops at the first blocked move. An underside nail requires open access below the fixture. The estimated time includes the simulated tool operations.
+
+**Import Robot** takes a local JSON description with six revolute joints. Supply `name`, a `license` reference, six 3D `offsets` in millimeters, six local unit `axes`, six `[min, max]` joint `limits` in degrees, six collision `radii` in millimeters, and six `home` joint angles in degrees. The optional `meshes` array contains six relative Qt Quick 3D `.mesh` paths or nulls. The model uses right-handed coordinates with Y up. Each offset precedes its joint rotation. Meshes use the resulting joint frame. Import any ABB assets under the terms of their license.
+
+**Virtual Controller** reads joint angles, controller state and RAPID execution state on request. Select IRC5 with RobotWare 6 or OmniCore with RobotWare 7. The OmniCore connection requires trusted HTTPS. **Export RAPID** writes an offline RobotStudio rehearsal module after the internal plan succeeds. The module starts with its rehearsal flag off and contains no hardware I/O commands. Use a matching Virtual Controller, tool frames and station coordinates when testing it. Physical deployment requires separate commissioning, calibration, safety validation and operator authorization.
+>>>>>>> 033156a (Update nail placement settings and improve UI design)

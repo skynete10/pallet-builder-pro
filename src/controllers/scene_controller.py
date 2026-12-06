@@ -4,13 +4,21 @@ from src.config.paths import PALLET_TEMPLATES_DIR
 from dataclasses import replace
 from uuid import uuid4
 from PySide6.QtCore import QObject, Property, Signal, Slot
+<<<<<<< HEAD
 from PySide6.QtGui import QUndoStack
+=======
+from PySide6.QtGui import QUndoStack, QVector3D
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 from src.selection.selection_manager import SelectionManager
 from src.commands.scene_commands import (ResizeCommand, GroupEditCommand, RotateComponentCommand,
     LoadTemplateCommand, ClearPalletCommand, AddLayerCommand, NailCommand, EditLayerCountCommand)
 from src.core.layers import bounds, grouped_layers, preserve_spacing, stack_layers
 from src.models.pallet import default_pallet
 from src.geometry.alignment.support_alignment import realign_supported_layers
+<<<<<<< HEAD
+=======
+from src.geometry.cutting import collision as solid_collision, vertical_bounds, world_bounds
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
 
 class SceneController(QObject):
@@ -23,6 +31,13 @@ class SceneController(QObject):
         super().__init__(parent)
         self._parts = default_pallet()
         self._nails = []
+<<<<<<< HEAD
+=======
+        self.nailing_settings = None
+        self.nail_profiles = {}
+        self._nailing_snapshot = None
+        self._nailing_assembly = None
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.template_id = 'four_way'
         self._selection = SelectionManager()
         self._selected = ''
@@ -53,6 +68,27 @@ class SceneController(QObject):
     def parts(self):
         return [part.as_dict() for part in self._parts]
 
+<<<<<<< HEAD
+=======
+    def snapshot_parts(self):
+        return tuple(replace(part) for part in self._parts)
+
+    def _pallet_origin(self):
+        bounds = [world_bounds(part) for part in self._parts]
+        return (min((box[0][0] for box in bounds), default=0),
+                min((box[1][0] for box in bounds), default=0),
+                max((box[2][1] for box in bounds), default=0))
+
+    def plan_origin(self):
+        """Return the pallet's lower-left footprint corner in model X/Z."""
+        x, _, z = self._pallet_origin()
+        return x, z
+
+    @Property(QVector3D, notify=partsChanged)
+    def palletOrigin(self):
+        return QVector3D(*self._pallet_origin())
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     @Property('QVariantList', notify=partsChanged)
     def nails(self):
         parents = {p.id: p for p in self._parts}
@@ -82,6 +118,85 @@ class SceneController(QObject):
         nail = next((n for n in self._nails if n.id == identifier), None)
         if nail: self.undo_stack.push(NailCommand(self, nail, False))
 
+<<<<<<< HEAD
+=======
+    def nailing_assembly(self):
+        from src.core.nails import NailingAssembly
+
+        if self._nailing_snapshot != tuple(self._parts):
+            self._nailing_snapshot = tuple(replace(part) for part in self._parts)
+            self._nailing_assembly = NailingAssembly(self._nailing_snapshot)
+        return self._nailing_assembly
+
+    @Slot(str, float, float, float, float, result='QVariantMap')
+    def plannedNailPreview(self, parent, x, y, z, normal_y):
+        from src.config.localization import tr
+        from src.core.nails import NailLengthError
+
+        settings = self.nailing_settings
+        if settings is None:
+            return {}
+        try:
+            result = self.nailing_assembly().resolve(parent, x, y, z, normal_y, settings, self._nails)
+        except ValueError as exc:
+            error = tr(str(exc))
+            if isinstance(exc, NailLengthError):
+                error += ' ' + tr('Recommended: {length} mm', length=f'{exc.recommended:.2f}')
+            return dict(x=x, y=y, z=z, ny=settings.normal_y, length=settings.length,
+                        depth=settings.length, error=error)
+        result['error'] = ''
+        result['readout'] = tr('Nail length: {length} mm · Recommended: {recommended} mm',
+                               length=f"{result['length']:.2f}", recommended=f"{result['recommended']:.2f}")
+        return result
+
+    @Slot(str, float, float, float, float, result=bool)
+    def addPlannedNail(self, parent_id, x, y, z, normal_y):
+        from src.core.nails import attached_nail
+
+        settings = self.nailing_settings
+        if settings is None:
+            return False
+        result = self.plannedNailPreview(parent_id, x, y, z, normal_y)
+        if result.get('error'):
+            return False
+        parent = self.nailing_assembly().parts[parent_id]
+        self.undo_stack.push(NailCommand(self, attached_nail(parent, result, settings)))
+        return True
+
+    def plan_nail_batch(self, patterns, *, include_disabled=False):
+        from src.core.nail_patterns import plan_nail_batch
+
+        return plan_nail_batch(self.nailing_assembly(), patterns, self._nails, include_disabled=include_disabled)
+
+    def set_nail_profiles(self, profiles):
+        if profiles != self.nail_profiles:
+            self.undo_stack.push(GroupEditCommand(self, self._parts, label='Save nail settings', nail_profiles=profiles))
+
+    def nail_plan_state(self):
+        return self.snapshot_parts(), tuple(replace(nail) for nail in self._nails)
+
+    def auto_nail_pallet(self, patterns, *, profiles=None, preview=None):
+        batch = preview[1] if preview and preview[0] == self.nail_plan_state() else self.plan_nail_batch(patterns)
+        if batch.nails:
+            self.undo_stack.push(GroupEditCommand(self, self._parts, [*self._nails, *batch.nails],
+                                                  'Auto nail pallet', nail_profiles=profiles))
+        elif profiles is not None:
+            self.set_nail_profiles(profiles)
+        return batch
+
+    @Slot(QVector3D, QVector3D, bool, result='QVariantMap')
+    def aimPlannedNail(self, origin, direction, drop):
+        if self.nailing_settings is None or direction.lengthSquared() < 1e-8:
+            return {}
+        hit = self.nailing_assembly().pick(origin.toTuple(), direction.toTuple())
+        if hit is None:
+            return {}
+        draft = self.plannedNailPreview(*hit)
+        if drop and not draft.get('error'):
+            self.addPlannedNail(*hit)
+        return draft
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     @Property(str, notify=selectedChanged)
     def selectedId(self):
         return self._selected
@@ -118,6 +233,26 @@ class SceneController(QObject):
         self._selected = self._selected_ids[-1] if self._selected_ids else ''
         self.selectedChanged.emit()
 
+<<<<<<< HEAD
+=======
+    def current_layer_members(self, anchor_id):
+        anchor = next((p for p in self._parts if p.id == anchor_id and p.visible), None)
+        if anchor is None:
+            return []
+        plane = vertical_bounds(anchor)[0]
+        return [p for p in self._parts if p.layer == anchor.layer
+                and abs(vertical_bounds(p)[0] - plane) < 1e-6]
+
+    def select_current_layer(self, anchor_id):
+        members = self.current_layer_members(anchor_id)
+        if not members:
+            return
+        identifiers = [p.id for p in members if p.visible and p.id != anchor_id] + [anchor_id]
+        if identifiers != self.selectedIds:
+            self._selection.replace(identifiers)
+            self.selectedChanged.emit()
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     def resize_selection(self, dimension, value):
         ids = set(self.selectedIds)
         if len(ids) <= 1:
@@ -153,6 +288,12 @@ class SceneController(QObject):
         from src.geometry.planar import overlap_plan
         old = {p.id: p for p in self._parts}
         def overlaps(a, b):
+<<<<<<< HEAD
+=======
+            if a.cut_data or b.cut_data:
+                (low, high), (other_low, other_high) = vertical_bounds(a), vertical_bounds(b)
+                return min(high, other_high) - max(low, other_low) > 1e-6 and solid_collision(a, b)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             return abs(a.y-b.y) < (a.thickness+b.thickness)/2 - 1e-6 and overlap_plan(a, b, 1e-6)
         for i, part in enumerate(parts):
             for other in parts[i+1:]:
@@ -208,9 +349,14 @@ class SceneController(QObject):
     def paste_selection(self):
         if not self._clipboard:
             return
+<<<<<<< HEAD
         from src.geometry.planar import projected_size
         right = max(p.x + projected_size(p.length, p.width, p.angle)[0]/2 for p in self._parts) if self._parts else 0
         left = min(p.x - projected_size(p.length, p.width, p.angle)[0]/2 for p in self._clipboard)
+=======
+        right = max((world_bounds(p)[0][1] for p in self._parts), default=0)
+        left = min(world_bounds(p)[0][0] for p in self._clipboard)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         copies = [replace(p, id=uuid4().hex, x=p.x+right-left+30) for p in self._clipboard]
         parts = [replace(p) for p in self._parts] + copies
         try:
@@ -236,6 +382,38 @@ class SceneController(QObject):
         nails = [n for n in self._nails if n.parent_id not in ids]
         self.undo_stack.push(GroupEditCommand(self, parts, nails, 'Delete objects'))
 
+<<<<<<< HEAD
+=======
+    def delete_current_layer(self, anchor_id):
+        members = self.current_layer_members(anchor_id)
+        if not members:
+            return False
+        removed = {part.id for part in members}
+        layer = members[0].layer
+        remaining = [part for part in self._parts if part.id not in removed]
+        layer_still_exists = any(part.layer == layer for part in remaining)
+        assembly = None
+        nails = []
+        for nail in self._nails:
+            if nail.parent_id in removed:
+                continue
+            if layer in nail.connected_layers:
+                if not layer_still_exists:
+                    continue
+                if assembly is None:
+                    assembly = self.nailing_assembly()
+                parent = assembly.parts.get(nail.parent_id)
+                if parent is not None:
+                    world = nail.as_dict(parent)
+                    contacts = assembly._shaft_contacts(world['x'], world['z'], world['y'],
+                                                        world['y'] - world['ny'] * nail.depth)
+                    if removed & contacts:
+                        continue
+            nails.append(nail)
+        self.undo_stack.push(GroupEditCommand(self, remaining, nails, 'Delete current layer'))
+        return True
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     def load_template(self, template):
         from pathlib import Path
         from src.core.xml_pallet import load_pallet_xml
@@ -250,8 +428,13 @@ class SceneController(QObject):
 
     def load_project(self, path):
         from src.core.xml_pallet import load_pallet_xml
+<<<<<<< HEAD
         parts = load_pallet_xml(path)
         command = LoadTemplateCommand(self, parts, '')
+=======
+        parts, nails, profiles = load_pallet_xml(path, preserve_ids=True, include_nails=True, include_nail_patterns=True)
+        command = LoadTemplateCommand(self, parts, '', nails=nails, nail_profiles=profiles)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         command.setText('Open pallet project')
         self.undo_stack.push(command)
 
@@ -259,6 +442,95 @@ class SceneController(QObject):
         if self._parts:
             self.undo_stack.push(ClearPalletCommand(self))
 
+<<<<<<< HEAD
+=======
+    def apply_object_cut(self, original, result):
+        if result is None or original not in self._parts or result.id != original.id or not result.cut_data:
+            return False
+        changed = [result if part.id == original.id else part for part in self._parts]
+        self.undo_stack.push(GroupEditCommand(self, changed, label='Cut object'))
+        return True
+
+    def commit_smart_board(self, placement):
+        from src.geometry.positioning.smart_placement import EPSILON, SmartPlacementEngine
+
+        if not placement.valid:
+            return False
+        engine = SmartPlacementEngine(self._parts)
+        surface, draft = placement.surface, placement.board
+        if surface.layer is not None and not any(
+                any(p.layer == surface.layer for p in members) and abs(base - surface.base) <= EPSILON
+                for members, base, _ in engine.layers):
+            return False
+        checked = engine.evaluate(draft, surface, engine.obstacles(surface, draft.thickness),
+                                  engine.supports(surface), placement.snapped_axes)
+        if not checked.valid:
+            return False
+        names = {part.name for part in self._parts}
+        number = 1
+        while f'Board {number}' in names:
+            number += 1
+        new_board = replace(draft, id=uuid4().hex, name=f'Board {number}',
+                            layer=surface.layer or 'custom-' + uuid4().hex,
+                            reference_layer=surface.reference)
+        command = AddLayerCommand(self, [new_board])
+        command.setText('Place board')
+        self.undo_stack.push(command)
+        return True
+
+    def commit_smart_move(self, placement, *, transform='move'):
+        from src.geometry.positioning.smart_placement import SmartPlacementEngine
+
+        if not placement.valid or not placement.objects:
+            return False
+        drafts = {part.id: part for part in placement.objects}
+        originals = {part.id: part for part in self._parts if part.id in drafts and part.visible}
+        if drafts.keys() != originals.keys():
+            return False
+        drafts = {identifier: replace(originals[identifier], x=draft.x, y=draft.y, z=draft.z, angle=draft.angle,
+                                      length=draft.length if transform == 'resize' else originals[identifier].length,
+                                      width=draft.width if transform == 'resize' else originals[identifier].width)
+                  for identifier, draft in drafts.items()}
+        stationary = [p for p in self._parts if p.id not in drafts]
+        floor = min(vertical_bounds(p)[0] for p in self._parts)
+        engine = SmartPlacementEngine(stationary, floor=floor)
+        status, _, _ = engine.evaluate_move(tuple(drafts.values()), placement.surface, placement.snapped_axes,
+                                            engine.move_dependents(originals.values()))
+        if status == 'invalid':
+            return False
+        new_layers = {}
+        occupied_layers = {p.layer for p in stationary}
+        destinations = {identifier: engine.destination_layer(originals[identifier], draft, placement.surface)
+                        for identifier, draft in drafts.items()}
+        tiers = {identifier: (originals[identifier].layer, round(vertical_bounds(draft)[0], 5))
+                 for identifier, draft in drafts.items()}
+        tier_layers = {tiers[identifier]: layer for identifier, layer in destinations.items() if layer}
+        for identifier, draft in drafts.items():
+            original = originals[identifier]
+            if original == draft:
+                continue
+            if transform != 'move':
+                drafts[identifier] = replace(draft, support_layer='')
+                continue
+            key = tiers[identifier]
+            layer = destinations[identifier] or tier_layers.get(key, '')
+            if not layer and original.layer not in occupied_layers:
+                layer = original.layer
+            if not layer:
+                if key not in new_layers:
+                    new_layers[key] = 'custom-' + uuid4().hex
+                layer = new_layers[key]
+            drafts[identifier] = replace(draft, layer=layer, support_layer='',
+                                         reference_layer=placement.surface.reference or original.reference_layer)
+        if all(drafts[identifier] == original for identifier, original in originals.items()):
+            return False
+        parts = [drafts.get(part.id, part) for part in self._parts]
+        label = {'move': 'Move selected objects', 'resize': 'Resize selected object',
+                 'rotate': 'Rotate selected objects'}[transform]
+        self.undo_stack.push(GroupEditCommand(self, parts, label=label))
+        return True
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     def _snapshot(self):
         return {p.id: (p.length, p.width, p.thickness, p.x, p.y, p.z) for p in self._parts}
 
@@ -652,11 +924,43 @@ class SceneController(QObject):
         self.undo_stack.push(RotateComponentCommand(self, before, self._snapshot(), nail_before, nail_after))
         return True
 
+<<<<<<< HEAD
+=======
+    def set_selected_orientation(self, orientation):
+        from math import isfinite
+
+        if len(self.selectedIds) != 1 or not isfinite(orientation):
+            return False
+        selected = next(p for p in self._parts if p.id == self._selected)
+        # Older templates encode vertical boards with their long edge on local Z.
+        offset = 90 if selected.width > selected.length else 0
+        angle = (orientation - offset) % 360
+        if abs(angle - selected.angle) < 1e-7:
+            return True
+        parts = [replace(p, angle=angle) if p.id == selected.id else p for p in self._parts]
+        try:
+            self._validate_group_geometry(parts)
+        except ValueError as exc:
+            self.geometryError.emit(str(exc))
+            return False
+        self.undo_stack.push(GroupEditCommand(self, parts, label='Rotate component'))
+        return True
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     @Slot(str, result=str)
     def duplicate(self, identifier):
         part = next((p for p in self._parts if p.id == identifier), None)
         if not part:
             return ''
+<<<<<<< HEAD
+=======
+        if part.cut_data:
+            right = max(world_bounds(p)[0][1] for p in self._parts)
+            left = world_bounds(part)[0][0]
+            copy = replace(part, id=uuid4().hex, name=part.name + ' copy', x=part.x + right - left + 30)
+            self.undo_stack.push(GroupEditCommand(self, self._parts + [copy], label='Duplicate object'))
+            return copy.id
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         new = replace(part, id=uuid4().hex, name=part.name + ' copy', x=part.x + 30)
         before = self._snapshot()
         self._parts.append(new)
@@ -733,7 +1037,12 @@ class SceneController(QObject):
         return {'distance': distance, 'start': start, 'end': end, 'name': other.name}
 
     def add_custom_layer(self, length, width, height, block_count, orientation=0, layer_type='block',
+<<<<<<< HEAD
                          placement='top', object_dimensions=None, *, object_height=None):
+=======
+                         placement='top', object_dimensions=None, *, object_height=None, target_id=None,
+                         boundary_settings=None):
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         import math
         from src.models.pallet import Component, custom_pallet
         from src.geometry.planar import rotate_parts
@@ -742,6 +1051,20 @@ class SceneController(QObject):
             raise ValueError('Object height must be greater than zero.')
         if not math.isfinite(orientation):
             raise ValueError('Orientation must be a finite angle.')
+<<<<<<< HEAD
+=======
+        if boundary_settings is not None:
+            parts = self.plan_boundary_layer(length, width, height, block_count, orientation,
+                                             layer_type=layer_type, placement=placement,
+                                             object_dimensions=object_dimensions, object_height=object_height,
+                                             target_id=target_id, boundary_settings=boundary_settings)
+            self.undo_stack.push(AddLayerCommand(self, parts))
+            return
+        if target_id is not None:
+            self._add_to_existing_layer(target_id, block_count, layer_type, object_dimensions,
+                                        object_height, orientation)
+            return
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         orientation %= 360
         custom_angle = orientation if orientation not in (0, 90) else 0
         orientation = 0 if custom_angle else orientation
@@ -921,6 +1244,143 @@ class SceneController(QObject):
                 realign_supported_layers(support + parts)
         self.undo_stack.push(AddLayerCommand(self, parts, shifted_ids, layer_height, detached_ids))
 
+<<<<<<< HEAD
+=======
+    def plan_boundary_layer(self, length, width, _height, count, orientation, *, layer_type, placement,
+                            object_dimensions, object_height, target_id, boundary_settings):
+        from math import isfinite
+        from src.geometry.alignment.automatic_alignment import layer_footprint
+        from src.geometry.planar import overlap_plan
+        from src.geometry.positioning.layer_placement import boundary_layout
+        from src.models.pallet import Component
+
+        kinds = {'top': ('board', 'Board'), 'block': ('block', 'Block'), 'stringer': ('stringer', 'Stringer')}
+        if (layer_type not in kinds or not 1 <= count <= 30 or not isfinite(orientation)
+                or object_dimensions is None or object_height is None
+                or not all(isfinite(value) and value > 0 for value in (*object_dimensions, object_height))):
+            raise ValueError('Invalid object dimensions or layer type.')
+        if placement not in ('top', 'bottom'):
+            raise ValueError('Unsupported layer placement.')
+        reference = self.current_layer_members(target_id if target_id is not None else self.selectedId)
+        if target_id is not None and not reference:
+            raise ValueError('Select an object in the layer you want to add to.')
+        if not reference and self._parts:
+            layers = grouped_layers(self._parts)
+            reference = layers[-1 if placement == 'top' else 0]
+        footprint = layer_footprint(reference) if reference else ((-length / 2, length / 2), (-width / 2, width / 2))
+        bottom, top = bounds(reference) if reference else (0, 0)
+        offsets, distribution, gaps = boundary_settings
+        supports = reference
+        if target_id is not None:
+            supports = [p for p in self._parts if abs(p.y + p.thickness / 2 - bottom) < 1e-6]
+        positions = boundary_layout(object_dimensions, orientation, count, footprint, offsets,
+                                    distribution, gaps, supports)
+        kind, prefix = kinds[layer_type]
+        layer_id = 'custom-' + uuid4().hex
+        ref_id = reference[0].layer if reference else ''
+        group = uuid4().hex
+        existing_names = {p.name for p in self._parts}
+        parts = []
+        number = 1
+        for x, z in positions:
+            while f'{prefix} {number}' in existing_names:
+                number += 1
+            parts.append(Component(uuid4().hex, f'{prefix} {number}', kind, *object_dimensions, object_height,
+                                   x, 0, z, layer=layer_id, angle=orientation % 360,
+                                   custom_group=group, reference_layer=ref_id))
+            number += 1
+
+        def fits(base):
+            for part in parts:
+                part.y = base + object_height / 2
+                if any(abs(part.y - other.y) < (object_height + other.thickness) / 2 - 1e-6
+                       and overlap_plan(part, other, 1e-6) for other in self._parts):
+                    return False
+            return True
+
+        if target_id is not None and reference and object_height <= top - bottom + 1e-6 and fits(bottom):
+            for part in parts:
+                part.layer = ref_id
+        else:
+            if target_id is not None and distribution == 'supports':
+                above_positions = boundary_layout(object_dimensions, orientation, count, footprint, offsets,
+                                                  distribution, gaps, reference)
+                for part, (x, z) in zip(parts, above_positions):
+                    part.x, part.z = x, z
+            base = bottom - object_height if placement == 'bottom' and reference and target_id is None else top
+            if not fits(base):
+                raise ValueError('The proposed layer overlaps existing objects at that elevation.')
+        return parts
+
+    def _add_to_existing_layer(self, target_id, count, layer_type, dimensions, thickness, orientation):
+        from math import isfinite
+        from src.geometry.alignment.automatic_alignment import layer_footprint
+        from src.geometry.planar import rotate_parts
+        from src.geometry.positioning.layer_placement import LayerSpaceError, place_above_layer, place_in_layer
+        from src.models.pallet import Component
+
+        members = self.current_layer_members(target_id)
+        if not members:
+            raise ValueError('Select an object in the layer you want to add to.')
+        if (layer_type not in ('top', 'block', 'stringer') or not 1 <= count <= 30
+                or dimensions is None or thickness is None
+                or not all(isfinite(size) and size > 0 for size in (*dimensions, thickness))):
+            raise ValueError('Invalid object dimensions or layer type.')
+
+        anchor = next(p for p in members if p.id == target_id)
+        kind, prefix = {'top': ('board', 'Board'), 'block': ('block', 'Block'),
+                        'stringer': ('stringer', 'Stringer')}[layer_type]
+        if kind == 'board':
+            prefix = {'top': 'Top board', 'bottom': 'Bottom board'}.get(anchor.layer, prefix)
+        used_names = {p.name for p in self._parts}
+        parts = []
+        number = 1
+        for _ in range(count):
+            while f'{prefix} {number}' in used_names:
+                number += 1
+            parts.append(Component(uuid4().hex, f'{prefix} {number}', kind, *dimensions, thickness,
+                                   0, 0, 0, layer=anchor.layer, angle=orientation % 360))
+            number += 1
+
+        # Work in the layer's orientation so its footprint follows angled decks.
+        frame = anchor.angle if all(abs((p.angle - anchor.angle + 90) % 180 - 90) < 1e-6
+                                    for p in members) else 0
+        scene = [replace(p) for p in self._parts] if frame else self._parts
+        if frame:
+            rotate_parts(scene, -frame)
+            rotate_parts(parts, -frame)
+        member_ids = {p.id for p in members}
+        layer = [p for p in scene if p.id in member_ids]
+        footprint = layer_footprint(layer)
+        plane = anchor.y - anchor.thickness / 2
+        supports = []
+        for part in scene:
+            if part.id in member_ids or abs(part.y + part.thickness / 2 - plane) >= 1e-6:
+                continue
+            if all(min(high, end) > max(low, start)
+                   for (low, high), (start, end) in zip(footprint, layer_footprint([part]))):
+                supports.append(part)
+        shifted_ids, detached_ids = set(), set()
+        try:
+            place_in_layer(parts, layer, scene, footprint=footprint, supporting_plane=plane, supports=supports)
+        except LayerSpaceError:
+            elevation = bounds(layer)[1]
+            place_above_layer(parts, footprint, elevation)
+            layer_id = 'custom-' + uuid4().hex
+            for part in parts:
+                part.layer = layer_id
+                part.reference_layer = anchor.layer
+            shifted_ids = {p.id for p in scene if p.y - p.thickness / 2 >= elevation - 1e-6}
+            lower_layers = {p.layer for p in scene if p.id not in shifted_ids}
+            detached_ids = {p.id for p in scene if p.id in shifted_ids and p.support_layer in lower_layers}
+        if frame:
+            rotate_parts(parts, frame)
+        if shifted_ids or parts[0].layer != anchor.layer:
+            shifted_scene = [replace(p, y=p.y + thickness) if p.id in shifted_ids else p for p in self._parts]
+            self._validate_group_geometry(shifted_scene + parts)
+        self.undo_stack.push(AddLayerCommand(self, parts, shifted_ids, thickness, detached_ids))
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     def generate_custom(self, length, width, height, block_count, orientation=0):
         from src.models.pallet import custom_pallet
         parts = custom_pallet(length, width, height, block_count, orientation)
@@ -958,8 +1418,14 @@ class SceneController(QObject):
         self._commit_resize(before)
         return True
 
+<<<<<<< HEAD
     def editable_layer_members(self):
         selected = next((part for part in self._parts if part.id == self._selected and part.visible), None)
+=======
+    def editable_layer_members(self, identifier=None):
+        identifier = self._selected if identifier is None else identifier
+        selected = next((part for part in self._parts if part.id == identifier and part.visible), None)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         if selected is None or selected.kind not in ('board', 'crossboard', 'block'):
             return []
         return [part for part in self._parts

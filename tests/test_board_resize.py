@@ -31,12 +31,30 @@ class BoardResizeTests(unittest.TestCase):
 
     def test_overlap_rejection_is_atomic(self):
         c = SceneController()
+<<<<<<< HEAD
         board = next(p for p in c._parts if p.layer == 'top')
+=======
+        board = min((p for p in c._parts if p.layer == 'top'), key=lambda p: abs(p.z))
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         before = c.parts
         self.assertFalse(c.resize_selected_dimension(board.id, 'width', 900))
         self.assertEqual(c.parts, before)
         self.assertFalse(c.undo_stack.canUndo())
 
+<<<<<<< HEAD
+=======
+    def test_edge_board_can_grow_outward(self):
+        c = SceneController()
+        board = min((p for p in c._parts if p.layer == 'top'), key=lambda p: p.z)
+        inner_edge = board.z + board.width / 2
+        before = c.parts
+        self.assertTrue(c.resize_selected_dimension(board.id, 'width', 900))
+        self.assertAlmostEqual(board.z + board.width / 2, inner_edge)
+        self.assertEqual(board.width, 900)
+        c.undo_stack.undo()
+        self.assertEqual(c.parts, before)
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
 if __name__ == '__main__':
     unittest.main()

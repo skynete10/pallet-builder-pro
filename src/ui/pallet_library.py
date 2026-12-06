@@ -95,9 +95,17 @@ STYLE = STANDARD_STYLE + "QDialog { background: transparent; } QListWidget::item
 
 
 class SaveProjectDialog(DialogContainer):
+<<<<<<< HEAD
     def __init__(self, parts, parent=None, library_dir=LIBRARY_DIR):
         super().__init__(parent)
         self.parts = parts
+=======
+    def __init__(self, parts, parent=None, library_dir=LIBRARY_DIR, *, nails=(), nail_patterns=()):
+        super().__init__(parent)
+        self.parts = parts
+        self.nails = nails
+        self.nail_patterns = tuple(nail_patterns)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.library_dir = Path(library_dir)
         self.saved_path = None
         self.setWindowTitle(tr('Save Pallet Project'))
@@ -139,7 +147,11 @@ class SaveProjectDialog(DialogContainer):
             with path.open('xb'):
                 pass
             try:
+<<<<<<< HEAD
                 save_pallet_xml(path, self.parts, name=name)
+=======
+                save_pallet_xml(path, self.parts, name=name, nails=self.nails, nail_patterns=self.nail_patterns)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             except Exception:
                 path.unlink(missing_ok=True)
                 raise

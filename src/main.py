@@ -11,7 +11,11 @@ from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QRadialGradient
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QHBoxLayout, QLabel, QPushButton,
+<<<<<<< HEAD
     QSizePolicy, QToolButton, QVBoxLayout, QWidget,
+=======
+    QSizePolicy, QStackedWidget, QToolButton, QVBoxLayout, QWidget,
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 )
 
 from src.ui.menu import SideMenu
@@ -202,6 +206,7 @@ class MainWindow(QWidget):
         layout.setSpacing(0)
         self.title_bar = TitleBar(self)
         layout.addWidget(self.title_bar)
+<<<<<<< HEAD
         content = QHBoxLayout()
         content.setContentsMargins(3, 0, 6, 8)
         content.setSpacing(0)
@@ -215,6 +220,28 @@ class MainWindow(QWidget):
         self.title_bar.navigation.button(4).clicked.connect(self.viewer.export_report)
         self.title_bar.navigation.button(5).clicked.connect(self.show_settings)
         layout.addLayout(content, 1)
+=======
+        self.pages = QStackedWidget(self)
+        layout.addWidget(self.pages, 1)
+        designer = QWidget(self.pages)
+        self.pages.addWidget(designer)
+        self.robot_simulation = None
+        content = QHBoxLayout(designer)
+        content.setContentsMargins(3, 0, 6, 8)
+        content.setSpacing(0)
+        self.side_menu = SideMenu(self)
+        self.viewer = PalletViewer(self, nail_button=self.side_menu.nail_button)
+        content.addWidget(self.side_menu)
+        content.addWidget(self.viewer, 1)
+        self.side_menu.page_selected.connect(self.open_sidebar_page)
+        self.title_bar.navigation.button(1).clicked.connect(self.show_designer)
+        self.title_bar.navigation.button(1).clicked.connect(self.viewer.show_pallet_library)
+        self.title_bar.navigation.button(4).clicked.connect(self.show_designer)
+        self.title_bar.navigation.button(4).clicked.connect(self.viewer.export_report)
+        self.title_bar.navigation.button(5).clicked.connect(self.show_settings)
+        self.title_bar.navigation.button(0).clicked.connect(self.show_designer)
+        self.title_bar.navigation.button(3).clicked.connect(self.show_simulation)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.status_bar = StatusBar(self)
         self.viewer.projectNameChanged.connect(self.status_bar.set_project_name)
         layout.addWidget(self.status_bar)
@@ -232,6 +259,27 @@ class MainWindow(QWidget):
             #closeButton:hover { background: @danger; }
         """))
 
+<<<<<<< HEAD
+=======
+    def show_designer(self):
+        if self.robot_simulation:
+            self.robot_simulation.pause()
+        self.pages.setCurrentIndex(0)
+
+    def show_simulation(self):
+        if self.robot_simulation is None:
+            from src.robotics.workspace import SimulationWorkspace
+            self.robot_simulation = SimulationWorkspace(self.viewer.controller, self.pages)
+            self.pages.addWidget(self.robot_simulation)
+        self.pages.setCurrentWidget(self.robot_simulation)
+
+    def open_sidebar_page(self, page):
+        if page == 'Pallet Library':
+            self.viewer.show_pallet_library()
+        elif page == 'Layouts':
+            self.viewer.show_wood_layouts()
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     def show_settings(self):
         from src.ui.settings_dialog import SettingsDialog
         dialog = SettingsDialog(self)

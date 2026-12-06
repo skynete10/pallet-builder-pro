@@ -7,19 +7,34 @@ from pathlib import Path
 import json
 from PySide6.QtCore import QEvent, QPoint, QSize, Qt, QSignalBlocker, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QIcon, QColor
+<<<<<<< HEAD
 from PySide6.QtWidgets import (QButtonGroup, QDialog, QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QTabWidget, QToolButton, QVBoxLayout, QWidget, QScrollArea, QSizePolicy)
+=======
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QTabWidget, QToolButton, QVBoxLayout, QWidget, QScrollArea, QSizePolicy)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
 
 from src.config.localization import tr
 from src.ui.custom_panel_style import (PanelBackground, FieldRow, PanelSpin, PanelDoubleSpin,
+<<<<<<< HEAD
     PanelCombo, PanelTabs, PanelAction, LayerChoice, ICONS)
+=======
+    PanelCombo, PanelTabs, PanelAction, LayerChoice, ICONS, ORIENTATION_OPTIONS)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
 
 
 class CustomPanelDialog(QDialog):
     layerGenerationRequested = Signal()
+<<<<<<< HEAD
     layerEditRequested = Signal()
     layerEditCanceled = Signal()
+=======
+    layerPreviewChanged = Signal()
+    layerEditRequested = Signal()
+    layerEditCanceled = Signal()
+    layerAdditionCanceled = Signal()
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     palletEditRequested = Signal()
     palletEditCanceled = Signal()
     panelGenerationRequested = Signal()
@@ -34,6 +49,10 @@ class CustomPanelDialog(QDialog):
         self.embedded = embedded
         self.editing_layer = False
         self.editing_pallet = False
+<<<<<<< HEAD
+=======
+        self.adding_to_layer = False
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.anchor_widget = None
         self._drag_offset = None
         self._user_moved = False
@@ -83,6 +102,13 @@ class CustomPanelDialog(QDialog):
             for widget in (self.header_widget, icon, title):
                 widget.installEventFilter(self)
         layout.addWidget(self.header_widget)
+<<<<<<< HEAD
+=======
+        self.layer_add_indicator = QLabel(tr('Adding to Current Layer'))
+        self.layer_add_indicator.setObjectName('layerAddIndicator')
+        self.layer_add_indicator.hide()
+        layout.addWidget(self.layer_add_indicator)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.tabs = QTabWidget()
         self.tabs.setTabBar(PanelTabs())
         self.tabs.setDocumentMode(True)
@@ -104,7 +130,11 @@ class CustomPanelDialog(QDialog):
         panel_page, form = page()
         self.length = self.number_field(300, 10000, ' mm')
         self.width = self.number_field(300, 10000, ' mm')
+<<<<<<< HEAD
         self.height = self.number_field(80, 1000, ' mm')
+=======
+        self.height = self.number_field(1, 1000, ' mm')
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         for name, glyph, field in (('Width', 'width', self.width), ('Length', 'length', self.length),
                                    ('Height', 'height', self.height)):
             form.addWidget(FieldRow(name,glyph,field))
@@ -142,6 +172,11 @@ class CustomPanelDialog(QDialog):
                 layer_form.addWidget(layer_angle_row)
             if field is self.layer_blocks:
                 self.layer_count_label = row.label
+<<<<<<< HEAD
+=======
+            if field is self.layer_placement:
+                self.layer_placement_row = row
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.layer_types.idToggled.connect(self.on_layer_type_changed)
         self.layer_blocks.valueChanged.connect(self.remember_layer_count)
         self.length.valueChanged.connect(self.sync_horizontal_layer_length)
@@ -171,6 +206,10 @@ class CustomPanelDialog(QDialog):
                               'Align Front':'align_front_button','Align Back':'align_back_button'}[name],button)
                 actions.addWidget(button)
             layer_form.addLayout(actions)
+<<<<<<< HEAD
+=======
+        self.add_boundary_controls(layer_form)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.layer_note = QLabel()
         self.layer_note.setObjectName('layerNote')
         self.layer_note.setWordWrap(True)
@@ -200,6 +239,10 @@ class CustomPanelDialog(QDialog):
             QDialog { background: transparent; }
             QLabel { color: @text; font-size: 14px; background: transparent; }
             #dialogTitle { font-size: 20px; font-weight: 700; }
+<<<<<<< HEAD
+=======
+            #layerAddIndicator { color: @muted; font-size: 12px; padding: 0 4px; }
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             #layerNote { color: @muted; font-size: 12px; padding: 8px 2px; }
             QTabWidget::pane { border: none; background: transparent; }
             QTabWidget, QTabBar, QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }
@@ -213,6 +256,105 @@ class CustomPanelDialog(QDialog):
         if not embedded:
             self.resize(452,650)
         self.reset_values()
+<<<<<<< HEAD
+=======
+        self.tabs.currentChanged.connect(self.layerPreviewChanged)
+        self.layer_types.idToggled.connect(self.layerPreviewChanged)
+        for field in (self.length, self.width, self.layer_length, self.layer_width, self.layer_height,
+                      self.layer_orientation_angle):
+            field.valueChanged.connect(self.layerPreviewChanged)
+        for combo in (self.layer_orientation, self.layer_placement):
+            combo.currentIndexChanged.connect(self.layerPreviewChanged)
+
+    def add_boundary_controls(self, form):
+        self.boundary_toggle = QToolButton()
+        self.boundary_toggle.setText(tr('Overhang / Offset Settings'))
+        self.boundary_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.boundary_toggle.setArrowType(Qt.ArrowType.RightArrow)
+        self.boundary_toggle.setCheckable(True)
+        form.addWidget(self.boundary_toggle)
+        self.boundary_controls = QWidget()
+        rows = QVBoxLayout(self.boundary_controls)
+        rows.setContentsMargins(0, 0, 0, 0)
+        self.use_boundary = QCheckBox(tr('Use boundary settings'))
+        self.use_boundary.toggled.connect(self.boundary_mode_changed)
+        rows.addWidget(self.use_boundary)
+        self.symmetric_offsets = QCheckBox(tr('Symmetric Offsets'))
+        self.symmetric_offsets.toggled.connect(self.sync_symmetric_offsets)
+        rows.addWidget(self.symmetric_offsets)
+        self.offset_fields = []
+        for index, label in enumerate(('Left Offset', 'Right Offset', 'Front Offset', 'Back Offset')):
+            field = self.dimension_field()
+            field.setDecimals(3)
+            field.setRange(-100000, 100000)
+            field.setKeyboardTracking(True)
+            field.valueChanged.connect(lambda value, side=index: self.offset_changed(side, value))
+            self.offset_fields.append(field)
+            rows.addWidget(FieldRow(label, 'reference', field))
+        self.distribution = PanelCombo()
+        for label, mode in (('Equal Spacing', 'equal'), ('Align to Supporting Objects', 'supports'),
+                            ('Custom Gaps', 'gaps')):
+            self.distribution.addItem(label, mode)
+        rows.addWidget(FieldRow('Distribution Mode', 'reference', self.distribution))
+        self.gap_layout = rows
+        self.gap_fields = []
+        self.distribution.currentIndexChanged.connect(self.update_gap_fields)
+        self.layer_blocks.valueChanged.connect(self.update_gap_fields)
+        self.boundary_result = QLabel()
+        self.boundary_result.setWordWrap(True)
+        self.boundary_result.hide()
+        form.addWidget(self.boundary_controls)
+        form.addWidget(self.boundary_result)
+        self.boundary_controls.hide()
+        self.boundary_toggle.toggled.connect(self.toggle_boundary_controls)
+
+    def toggle_boundary_controls(self, opened):
+        self.boundary_toggle.setArrowType(Qt.ArrowType.DownArrow if opened else Qt.ArrowType.RightArrow)
+        self.boundary_controls.setVisible(opened)
+        if opened:
+            self.use_boundary.setChecked(True)
+
+    def sync_symmetric_offsets(self, enabled):
+        if enabled:
+            self.offset_changed(0, self.offset_fields[0].value())
+            self.offset_changed(2, self.offset_fields[2].value())
+
+    def boundary_mode_changed(self):
+        if not self.editing_layer:
+            self.update_layer_labels(self.layer_types.checkedId())
+        self.layerPreviewChanged.emit()
+
+    def offset_changed(self, side, value):
+        if self.symmetric_offsets.isChecked():
+            other = self.offset_fields[side ^ 1]
+            with QSignalBlocker(other):
+                other.setValue(value)
+        self.layerPreviewChanged.emit()
+
+    def update_gap_fields(self):
+        count = self.layer_blocks.value() - 1 if self.distribution.currentData() == 'gaps' else 0
+        count = min(count, 29)
+        while len(self.gap_fields) < count:
+            field = self.dimension_field()
+            field.setDecimals(3)
+            field.setRange(0, 100000)
+            field.setKeyboardTracking(True)
+            field.valueChanged.connect(self.layerPreviewChanged)
+            row = FieldRow('Gap', 'width', field)
+            row.label.setText(tr('Gap {number}', number=len(self.gap_fields) + 1))
+            self.gap_layout.addWidget(row)
+            self.gap_fields.append((field, row))
+        for index, (_, row) in enumerate(self.gap_fields):
+            row.setVisible(index < count)
+        self.layerPreviewChanged.emit()
+
+    def boundary_settings(self):
+        if not self.use_boundary.isChecked():
+            return None
+        mode = self.distribution.currentData()
+        gaps = tuple(field.value() for field, row in self.gap_fields if not row.isHidden()) if mode == 'gaps' else ()
+        return tuple(field.value() for field in self.offset_fields), mode, gaps
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
     def request_generation(self):
         if self.editing_pallet:
@@ -235,11 +377,37 @@ class CustomPanelDialog(QDialog):
             self.accept()
 
     def cancel_edit(self):
+<<<<<<< HEAD
         if self.editing_pallet:
+=======
+        if self.adding_to_layer:
+            self.layerAdditionCanceled.emit()
+        elif self.editing_pallet:
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             self.palletEditCanceled.emit()
         else:
             self.layerEditCanceled.emit()
 
+<<<<<<< HEAD
+=======
+    def set_adding_to_layer(self, active):
+        self.adding_to_layer = active
+        self.layer_add_indicator.setVisible(active)
+        self.layer_note.setVisible(not active)
+        self.tabs.setTabVisible(0, not active)
+        if active:
+            self.tabs.setCurrentIndex(1)
+        self.layer_placement_row.setVisible(not active)
+        for button in (self.align_left_button, self.align_right_button,
+                       self.align_front_button, self.align_back_button):
+            button.setVisible(not active)
+        self.alignment_reference_row.setVisible(not active and self.alignment_reference.count() == 2)
+        self.cancel_button.setVisible(active or not self.embedded)
+        self.generate_button.setText(tr('Add to Layer' if active else 'Generate'))
+        self.update_layer_labels(self.layer_types.checkedId())
+        self.layerPreviewChanged.emit()
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     def set_pallet_editing(self, dimensions=None):
         self.editing_pallet = dimensions is not None
         if self.editing_pallet:
@@ -257,19 +425,47 @@ class CustomPanelDialog(QDialog):
         self.cancel_button.setVisible(self.editing_pallet or not self.embedded)
         self.generate_button.setText(tr('Apply' if self.editing_pallet else 'Generate'))
 
+<<<<<<< HEAD
     def set_layer_editing(self, count=None, *, blocks_per_board=False):
         editing = count is not None
         if editing and not self.editing_layer:
+=======
+    def set_layer_editing(self, count=None, *, kind=None, blocks_per_board=False):
+        editing = count is not None
+        if editing and not self.editing_layer:
+            self.generation_type = self.layer_types.checkedId()
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             self.generation_count = self.layer_blocks.value()
             self.generation_count_max = self.layer_blocks.maximum()
             self.generation_label = self.layer_count_label.text()
             self.generation_note = self.layer_note.text()
         self.editing_layer = editing
+<<<<<<< HEAD
         for widget in (*self.layer_types.buttons(), self.layer_length, self.layer_width,
                        self.layer_height, self.layer_orientation, self.layer_orientation_angle, self.layer_placement):
             widget.setEnabled(not editing)
         self.reset_button.setVisible(not editing)
         self.tabs.setTabEnabled(0, not editing)
+=======
+        type_index = 1 if kind == 'block' else 0
+        with QSignalBlocker(self.layer_types):
+            self.layer_types.button(type_index if editing else self.generation_type).setChecked(True)
+        board = self.layer_types.button(0)
+        board_label = tr('Crossboard' if kind == 'crossboard' else 'Board')
+        board.setText(board_label)
+        board.setAccessibleName(board_label)
+        for button in self.layer_types.buttons():
+            button.setVisible(not editing or self.layer_types.id(button) == type_index)
+            button.setEnabled(not editing)
+        for widget in (self.layer_length, self.layer_width,
+                       self.layer_height, self.layer_orientation, self.layer_orientation_angle, self.layer_placement):
+            widget.setEnabled(not editing)
+        self.reset_button.setVisible(not editing)
+        self.tabs.setTabVisible(0, not editing)
+        self.boundary_toggle.setVisible(not editing)
+        self.boundary_controls.setVisible(not editing and self.boundary_toggle.isChecked())
+        self.layerPreviewChanged.emit()
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.cancel_button.setVisible(editing or not self.embedded)
         self.generate_button.setText(tr('Apply' if editing else 'Generate'))
         with QSignalBlocker(self.layer_blocks):
@@ -277,7 +473,11 @@ class CustomPanelDialog(QDialog):
                 self.tabs.setCurrentIndex(1)
                 self.layer_blocks.setMaximum(max(30 if blocks_per_board else 900, count))
                 self.layer_blocks.setValue(count)
+<<<<<<< HEAD
                 if not blocks_per_board and self.layer_types.checkedId() == 1:
+=======
+                if not blocks_per_board and kind == 'block':
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
                     self.layer_count_label.setText(tr('Number of Blocks'))
                 else:
                     self.layer_count_label.setText(tr('Blocks per Board' if blocks_per_board else 'Number of Boards'))
@@ -321,7 +521,11 @@ class CustomPanelDialog(QDialog):
             index = self.alignment_reference.findData(current)
             if index >= 0:
                 self.alignment_reference.setCurrentIndex(index)
+<<<<<<< HEAD
         self.alignment_reference_row.setVisible(len(references) == 2)
+=======
+        self.alignment_reference_row.setVisible(not self.adding_to_layer and len(references) == 2)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
     def eventFilter(self, watched, event):
         if event.type() == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
@@ -366,6 +570,7 @@ class CustomPanelDialog(QDialog):
     def on_layer_type_changed(self, index, checked):
         if not checked:
             return
+<<<<<<< HEAD
         self.layer_count_label.setText(tr(('Number of Boards', 'Blocks per Board', 'Number of Stringers')[index]))
         self.layer_note.setText(tr(
             'Places blocks along each board in the reference layer. Placement chooses above or below the selected layer, or uses the outermost layer if nothing is selected.'
@@ -374,12 +579,31 @@ class CustomPanelDialog(QDialog):
         key = ('top_board', 'block', 'stringer')[index]
         with QSignalBlocker(self.layer_blocks):
             self.layer_blocks.setValue(self.layer_counts[key])
+=======
+        self.update_layer_labels(index)
+        key = ('top_board', 'block', 'stringer')[index]
+        with QSignalBlocker(self.layer_blocks):
+            self.layer_blocks.setValue(self.layer_counts[key])
+        self.update_gap_fields()
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         defaults = self.layer_defaults[key]
         self.set_layer_dimensions(defaults['length'], defaults['width'])
         self.sync_horizontal_layer_length()
         deck_height = min(22.0, self.height.value() / 6)
         self.layer_height.setValue(self.height.value() - 3 * deck_height if key == 'block' else deck_height)
 
+<<<<<<< HEAD
+=======
+    def update_layer_labels(self, index):
+        block_label = 'Number of Blocks' if self.adding_to_layer or self.use_boundary.isChecked() else 'Blocks per Board'
+        self.layer_count_label.setText(tr(('Number of Boards', block_label, 'Number of Stringers')[index]))
+        if not self.adding_to_layer:
+            self.layer_note.setText(tr(
+                'Places blocks along each board in the reference layer. Placement chooses above or below the selected layer, or uses the outermost layer if nothing is selected.'
+                if index == 1 else
+                'Adds objects to the selected object’s layer. Without a selection, a new layer is added at the top or bottom.'))
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     def remember_layer_count(self, value):
         index = self.layer_types.checkedId()
         if not self.editing_layer and 0 <= index < 3:
@@ -389,7 +613,12 @@ class CustomPanelDialog(QDialog):
         orientation = self.layer_orientation.currentData()
         if orientation == 'custom':
             orientation = self.layer_orientation_angle.value() % 360
+<<<<<<< HEAD
         if orientation == 0 and self.layer_types.checkedId() == 0 and not self.editing_layer:
+=======
+        if (orientation == 0 and self.layer_types.checkedId() == 0
+                and not self.editing_layer and not self.adding_to_layer and not self.use_boundary.isChecked()):
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             self.layer_length.setValue(self.length.value())
 
     @staticmethod
@@ -406,9 +635,14 @@ class CustomPanelDialog(QDialog):
     @staticmethod
     def orientation_controls():
         combo = PanelCombo()
+<<<<<<< HEAD
         combo.addItem('Horizontal (0°)', 0)
         combo.addItem('Vertical (90°)', 90)
         combo.addItem('Custom', 'custom')
+=======
+        for label, value in ORIENTATION_OPTIONS:
+            combo.addItem(label, value)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         angle = PanelDoubleSpin()
         angle.setRange(-360, 360)
         angle.setDecimals(3)
@@ -439,6 +673,17 @@ class CustomPanelDialog(QDialog):
         self.layer_placement.setCurrentIndex(0)
         self.layer_types.button(1).setChecked(True)
         self.reload_layer_defaults()
+<<<<<<< HEAD
+=======
+        self.symmetric_offsets.setChecked(False)
+        for field in self.offset_fields:
+            field.setValue(0)
+        for field, _ in self.gap_fields:
+            field.setValue(0)
+        self.distribution.setCurrentIndex(0)
+        self.use_boundary.setChecked(False)
+        self.boundary_toggle.setChecked(False)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
     def reload_layer_defaults(self):
         self.layer_defaults = json.loads(LAYER_DEFAULTS_PATH.read_text(encoding='utf-8'))
@@ -446,17 +691,32 @@ class CustomPanelDialog(QDialog):
                              for key, default in self.layer_defaults.items()}
         self.on_layer_type_changed(self.layer_types.checkedId(), True)
 
+<<<<<<< HEAD
     def configuration(self):
         if self.tabs.currentIndex() == 1:
             for field in (self.layer_length, self.layer_width, self.layer_height, self.layer_blocks):
                 field.interpretText()
         for field in (self.length, self.width, self.height):
             field.interpretText()
+=======
+    def configuration(self, *, commit=True):
+        if commit and self.tabs.currentIndex() == 1:
+            for field in (self.layer_length, self.layer_width, self.layer_height, self.layer_blocks):
+                field.interpretText()
+        if commit:
+            for field in (self.length, self.width, self.height):
+                field.interpretText()
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         count = self.layer_blocks.value() if self.tabs.currentIndex() == 1 else self.DEFAULTS[4]
         orientation = self.DEFAULTS[3]
         if self.tabs.currentIndex() == 1:
             orientation = self.layer_orientation.currentData()
             if orientation == 'custom':
+<<<<<<< HEAD
                 self.layer_orientation_angle.interpretText()
+=======
+                if commit:
+                    self.layer_orientation_angle.interpretText()
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
                 orientation = self.layer_orientation_angle.value() % 360
         return (self.length.value(), self.width.value(), self.height.value(), count, orientation)

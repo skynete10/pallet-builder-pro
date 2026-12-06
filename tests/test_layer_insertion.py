@@ -191,10 +191,19 @@ class LayerInsertionTests(unittest.TestCase):
         c.undo_stack.redo()
         self.assertEqual(c._parts[0].length, 275.5)
 
+<<<<<<< HEAD
     def test_individual_resize_rejects_overhang(self):
         c = self.build()
         before = c.parts
         self.assertFalse(c.resize_selected_dimension('existing', 'length', 2000))
+=======
+    def test_individual_resize_allows_overhang(self):
+        c = self.build()
+        before = c.parts
+        self.assertTrue(c.resize_selected_dimension('existing', 'length', 2000))
+        self.assertEqual(c._parts[0].length, 2000)
+        c.undo_stack.undo()
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.assertEqual(c.parts, before)
 
 

@@ -66,7 +66,13 @@ class ToolbarButton(HoverAnimation, QToolButton):
     def __init__(self, icon_name, tooltip, text='', red=False, parent=None):
         super().__init__(parent)
         self.red = red
+<<<<<<< HEAD
         self.setIcon(QIcon(str(ICONS / f'{icon_name}.svg')))
+=======
+        self.use_color_icon = icon_name == 'nail'
+        icon = ASSETS_DIR / 'icons' / 'nail.png' if self.use_color_icon else ICONS / f'{icon_name}.svg'
+        self.setIcon(QIcon(str(icon)))
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.setIconSize(QSize(24,24))
         self.setText(tr(text))
         self.setToolTip(tr(tooltip))
@@ -102,7 +108,15 @@ class ToolbarButton(HoverAnimation, QToolButton):
             painter.setFont(self.font())
             width = self.fontMetrics().horizontalAdvance(self.text())
             x = max(12,(self.width()-width-34)/2)
+<<<<<<< HEAD
             paint_icon(painter,self.icon(),QRect(int(x),10,24,24),active=(self.red or self.isChecked()))
+=======
+            icon_rect = QRect(int(x),10,24,24)
+            if self.use_color_icon:
+                self.icon().paint(painter, icon_rect)
+            else:
+                paint_icon(painter,self.icon(),icon_rect,active=(self.red or self.isChecked()))
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
             painter.setPen(QColor(theme_color('white' if self.isChecked() else 'text')))
             text = self.fontMetrics().elidedText(self.text(),Qt.TextElideMode.ElideRight,self.width()-int(x)-45)
             painter.drawText(QRectF(x+34,0,self.width()-x-40,44),Qt.AlignmentFlag.AlignVCenter,text)
@@ -217,7 +231,11 @@ class ToolbarSeparator(QWidget):
 
 
 class ViewerToolbar(QWidget):
+<<<<<<< HEAD
     def __init__(self,parent=None):
+=======
+    def __init__(self, parent=None, *, show_nail_button=True):
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         super().__init__(parent)
         self.setObjectName('mainViewerToolbar')
         self.setFixedHeight(70)
@@ -229,8 +247,20 @@ class ViewerToolbar(QWidget):
         self.top_view_button.setCheckable(True)
         self.clear_button=ToolbarButton('delete','Clear all pallet components (undo available)',red=True)
         self.clear_button.setObjectName('clearPalletButton')
+<<<<<<< HEAD
         self.nail_button=ToolbarButton('nail','Click on wooden components to insert nails.','Add Nails')
         self.nail_button.setCheckable(True)
+=======
+        self.nail_button = None
+        if show_nail_button:
+            self.nail_button = ToolbarButton('nail', 'Click on wooden components to insert nails.', 'Add Nails')
+            self.nail_button.setCheckable(True)
+        self.drag_board_button = ToolbarButton('../viewer/wood', 'Place a board using the Custom Layer dimensions', 'Drag & Drop Board')
+        self.drag_board_button.setObjectName('dragBoardButton')
+        self.drag_board_button.setCheckable(True)
+        self.drag_board_button.setFixedWidth(max(160, self.drag_board_button.fontMetrics().horizontalAdvance(
+            self.drag_board_button.text()) + 56))
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.show_nails=NailsToggle()
         self.show_nails.setChecked(True)
         self.rendering=ToolbarCombo()
@@ -243,8 +273,15 @@ class ViewerToolbar(QWidget):
         self.environment_button=ToolbarButton('settings','Environment settings')
         self.open_xml_button=ToolbarButton('open','Open pallet project (XML)')
         self.save_xml_button=ToolbarButton('save','Save pallet as XML')
+<<<<<<< HEAD
         for widget in (self.top_view_button,self.clear_button,self.nail_button,ToolbarSeparator(),self.show_nails):
             layout.addWidget(widget,0,Qt.AlignmentFlag.AlignVCenter)
+=======
+        for widget in (self.top_view_button, self.clear_button, self.drag_board_button, self.nail_button,
+                       ToolbarSeparator(), self.show_nails):
+            if widget is not None:
+                layout.addWidget(widget, 0, Qt.AlignmentFlag.AlignVCenter)
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         layout.addStretch(1)
         for widget in (self.rendering,ToolbarSeparator(),self.table_button,self.environment_button,self.open_xml_button,self.save_xml_button):
             layout.addWidget(widget,0,Qt.AlignmentFlag.AlignVCenter)

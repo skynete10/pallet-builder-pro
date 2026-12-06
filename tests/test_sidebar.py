@@ -1,9 +1,16 @@
 import tempfile
 import unittest
 from pathlib import Path
+<<<<<<< HEAD
 from PySide6.QtCore import QAbstractAnimation,QSettings,Qt
 from PySide6.QtTest import QSignalSpy,QTest
 from PySide6.QtWidgets import QApplication
+=======
+from unittest.mock import patch
+from PySide6.QtCore import QAbstractAnimation,QSettings,Qt
+from PySide6.QtTest import QSignalSpy,QTest
+from PySide6.QtWidgets import QApplication, QDialog
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 from src.config.localization import install_language
 from src.ui.menu import SideMenu
 
@@ -39,6 +46,31 @@ class SidebarTests(unittest.TestCase):
         self.assertEqual(spy.count(),6)
         self.assertEqual(self.sidebar.page_buttons['Home'].text(),'Accueil')
 
+<<<<<<< HEAD
+=======
+    def test_add_nails_is_under_builder_and_opens_settings(self):
+        from src.main import MainWindow
+        from src.ui.nail_settings import NailPlacementDialog
+
+        window = MainWindow()
+        self.addCleanup(window.deleteLater)
+        self.addCleanup(window.close)
+        side = window.side_menu
+        button = window.viewer.nail_button
+        self.assertTrue(side.isAncestorOf(button))
+        self.assertEqual(window.viewer.toolbar.layout().indexOf(button), -1)
+        navigation = side.navigation_scroll.widget().layout()
+        builder = side.page_buttons['Pallet Builder']
+        self.assertEqual(navigation.indexOf(button), navigation.indexOf(builder) + 1)
+        self.assertIs(type(button), type(builder))
+        self.assertEqual(button.height(), builder.height())
+        with patch.object(NailPlacementDialog, 'exec', return_value=QDialog.DialogCode.Rejected) as opened:
+            button.click()
+        opened.assert_called_once()
+        self.assertFalse(button.isChecked())
+        self.assertEqual(side.currentPage, 'Pallet Builder')
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
     def test_programmatic_selection_does_not_repeat_navigation(self):
         spy=QSignalSpy(self.sidebar.page_selected)
         self.sidebar.set_current_page('Layouts')

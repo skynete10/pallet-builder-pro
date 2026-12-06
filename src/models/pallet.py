@@ -25,9 +25,24 @@ class Component:
     reference_layer: str = ""
     angle: float = 0
     color: str = ''
+<<<<<<< HEAD
 
     def as_dict(self):
         return asdict(self)
+=======
+    cut_data: str = ''
+
+    def as_dict(self):
+        data = asdict(self)
+        if self.cut_data:
+            from src.geometry.cutting import dimensions, local_bounds, rotated_bounds, volume
+
+            sizes = dimensions(self)
+            data['cutBounds'] = [list(pair) for pair in rotated_bounds(self.cut_data, sizes, self.angle)]
+            data['cutLocalBounds'] = [list(pair) for pair in local_bounds(self.cut_data, sizes)]
+            data['volume'] = volume(self.cut_data, sizes)
+        return data
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
 
 def default_pallet():
@@ -44,7 +59,11 @@ def custom_pallet(length, width, height, block_count, orientation=0):
     """
     import math
     if not (300 <= length <= 10000 and 300 <= width <= 10000 and
+<<<<<<< HEAD
             80 <= height <= 1000 and 1 <= block_count <= 30 and math.isfinite(orientation)):
+=======
+            0 < height <= 1000 and 1 <= block_count <= 30 and math.isfinite(orientation)):
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         raise ValueError('Dimensions or block count are outside the supported range.')
     orientation %= 360
     # Rectangular factor pairs place blocks symmetrically, including prime counts.

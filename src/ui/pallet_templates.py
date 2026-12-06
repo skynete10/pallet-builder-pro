@@ -73,7 +73,10 @@ class PalletTemplates(QFrame):
         layout.addLayout(heading)
         buttons = QGridLayout()
         self.template_grid = buttons
+<<<<<<< HEAD
         self._grid_columns = 4
+=======
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         self.setMinimumWidth(280)
         buttons.setContentsMargins(5, 5, 5, 5)
         buttons.setSpacing(12)
@@ -90,6 +93,13 @@ class PalletTemplates(QFrame):
             button.clicked.connect(lambda checked=False, i=index: self.select_preset(i))
             self.group.addButton(button, index)
             buttons.addWidget(button, 0, index)
+<<<<<<< HEAD
+=======
+        self.custom_button = PalletTemplateButton('Custom', 'custom.png')
+        self.custom_button.setCheckable(False)
+        self.custom_button.clicked.connect(self.customRequested)
+        buttons.addWidget(self.custom_button, 0, len(self.template_ids))
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
         layout.addLayout(buttons)
         self.group.button(0).setChecked(True)
         self.setStyleSheet(STANDARD_STYLE + theme_css('#templateTitle { font-size: 16px; font-weight: 700; }\n#templateCard QToolButton { color: @text; background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 @panel,stop:1 @highlight);\n    border: 1px solid @border; border-radius: 12px; padding: 6px; font-size: 13px; font-weight: 600; }\n#templateCard QToolButton:hover { border-color: @cyan; background: @secondary; }\n#templateCard QToolButton:checked { background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 @activeTop,stop:1 @activeBottom); color: white; border-color: @cyan; }'))

@@ -35,10 +35,28 @@ class CustomPalletTests(unittest.TestCase):
             self.assertEqual((after.x, after.z), rotate_xz(before.x, before.z, 37.5))
 
     def test_invalid_configuration_rejected(self):
+<<<<<<< HEAD
         for args in ((299,800,144,9,0), (1200,800,79,9,0), (1200,800,144,0,0), (1200,800,144,9,float('nan'))):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 custom_pallet(*args)
 
+=======
+        for args in ((299,800,144,9,0), (1200,800,0,9,0), (1200,800,144,0,0), (1200,800,144,9,float('nan'))):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                custom_pallet(*args)
+
+    def test_shallow_pallet_has_positive_connected_layers(self):
+        for height in (1, 40, 79):
+            with self.subTest(height=height):
+                parts = custom_pallet(1200, 800, height, 9)
+                self.assertTrue(all(part.thickness > 0 for part in parts))
+                low, high = bounds(parts)
+                self.assertAlmostEqual(high - low, height)
+                layers = grouped_layers(parts)
+                for lower, upper in zip(layers, layers[1:]):
+                    self.assertAlmostEqual(bounds(lower)[1], bounds(upper)[0])
+
+>>>>>>> 033156a (Update nail placement settings and improve UI design)
 
 if __name__ == '__main__':
     unittest.main()
